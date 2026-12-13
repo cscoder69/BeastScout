@@ -1,5 +1,11 @@
 # BeastScout changelog
 
+## 0.14.13
+
+- New from players' tames: Urs'anah (Claw 1, Slower Attack 2: a 2.5 bear on Zephras Isle), Hyjal Owl (Mine! 5), Searing Lava Spider (Web 4), Giant Darkfang Spider (Web 3) and Drywallow Daggermaw (Bite 6). Darkfang Spider (Bite 5) and Giant Foreststrider (Cower 2), known only by their spawn points until now, are confirmed by tames, and so is Leech Stalker's Web 1, known until now from Beast Lore.
+- More players confirming about 40 other beasts, and 98 foods bundled.
+- Hunters like you have now shared skills and speeds for 242 beasts (24 the Handbook never had), plus spawn points for 57 more.
+
 ## 0.14.12
 
 - New from players' tames: Frostsaber Stalker (Dash 3, Faster Attack 3, Prowl 3: a 1.5 cat), Longtooth Howler (Furious Howl 2) and Fire Roc (Dive 2). Stonetusk Boar's Charge 1 is now confirmed by a tame, and so is Tarantula's Bite 2, known until now from Beast Lore.
