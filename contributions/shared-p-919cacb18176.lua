@@ -1,7 +1,6 @@
 -- Shared in game by another BeastScout player, synced by tools/sync_local.py.
 -- Only beasts at least two players agreed on. Kept until that player reports again.
 -- author: p-919cacb18176
-    [1111] = { name="Leech Stalker", family="Spider", levelMin=21, levelMax=22, teaches={ {"Web", 1} }, teachesSource="lore", spots={ {"Wetlands", 57.7, 62.27} }, zones={ "Wetlands" } }, -- passed on
     [1125] = { name="Crag Boar", family="Boar", levelMin=5, levelMax=6, speed=2, speedSource="tame", teaches={ {"Charge", 1} }, teachesSource="tame", spots={ {"Dun Morogh", 43.35, 60.48} }, zones={ "Dun Morogh" } }, -- passed on
     [1189] = { name="Black Bear Patriarch", family="Bear", levelMin=16, levelMax=16, speed=2, speedSource="tame", teaches={ {"Claw", 3} }, teachesSource="tame", spots={ {"Loch Modan", 58.29, 23.96} }, zones={ "Loch Modan" } },
     [1199] = { name="Juvenile Snow Leopard", family="Cat", levelMin=5, levelMax=6, speed=1.5, speedSource="tame", teaches={ {"Cower", 1}, {"Faster Attack", 3} }, teachesSource="tame", spots={ {"Dun Morogh", 40.71, 61.45} }, zones={ "Dun Morogh" } }, -- passed on

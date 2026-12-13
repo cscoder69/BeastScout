@@ -10,3 +10,4 @@
     [4697] = { name="Scorpashi Lasher", family="Scorpid", levelMin=34, levelMax=35, speed=2, speedSource="tame", teaches={ {"Claw", 5}, {"Scorpid Poison", 2} }, teachesSource="tame", spots={ {"Desolace", 42.43, 58.88} }, zones={ "Desolace" } },
     [5286] = { name="Longtooth Runner", family="Wolf", levelMin=40, levelMax=41, speed=2, speedSource="tame", teaches={ {"Bite", 6}, {"Dash", 2}, {"Furious Howl", 3} }, teachesSource="tame", spots={ {"Feralas", 87.27, 45.4} }, zones={ "Feralas" } },
     [250927] = { name="Shadowgale Ursera", family="Bear", levelMin=10, levelMax=11, speed=2, speedSource="tame", teaches={ {"Claw", 2} }, teachesSource="tame", spots={ {"Zephras Isle", 55.39, 36.61} }, zones={ "Zephras Isle" } },
+    [259388] = { name="Mystmane", family="Bear", levelMin=13, levelMax=13, speed=1.6, speedSource="tame", teaches={ {"Faster Attack", 2}, {"Swipe", 1} }, teachesSource="tame", spots={ {"Zephras Isle", 58.34, 40.43} }, zones={ "Zephras Isle" } },

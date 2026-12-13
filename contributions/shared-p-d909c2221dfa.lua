@@ -1,6 +1,7 @@
 -- Shared in game by another BeastScout player, synced by tools/sync_local.py.
 -- Only beasts at least two players agreed on. Kept until that player reports again.
 -- author: p-d909c2221dfa
+    [113] = { name="Stonetusk Boar", family="Boar", levelMin=5, levelMax=6, speed=2, speedSource="tame", teaches={ {"Charge", 1} }, teachesSource="tame", spots={ {"Elwynn Forest", 40.83, 70.77} }, zones={ "Elwynn Forest" } }, -- passed on
     [505] = { name="Greater Tarantula", family="Spider", levelMin=19, levelMax=20, speed=2, speedSource="tame", teaches={ {"Bite", 3} }, teachesSource="tame", spots={ {"Redridge Mountains", 45.79, 41.89} }, zones={ "Redridge Mountains" } },
     [772] = { name="Stranglethorn Tigress", family="Cat", levelMin=37, levelMax=38, speed=1.3, speedSource="tame", teaches={ {"Faster Attack", 5} }, teachesSource="tame", spots={ {"Stranglethorn Vale", 39.01, 40.13} }, zones={ "Stranglethorn Vale" } },
     [1022] = { name="Mottled Scytheclaw", family="Raptor", levelMin=25, levelMax=26, speed=2, speedSource="tame", teaches={ {"Savage Rend", 2} }, teachesSource="tame", spots={ {"Wetlands", 34.61, 44.5} }, zones={ "Wetlands" } },

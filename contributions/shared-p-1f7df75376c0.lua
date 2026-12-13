@@ -1,7 +1,6 @@
 -- Shared in game by another BeastScout player, synced by tools/sync_local.py.
 -- Only beasts at least two players agreed on. Kept until that player reports again.
 -- author: p-1f7df75376c0
-    [1111] = { name="Leech Stalker", family="Spider", levelMin=21, levelMax=22, teaches={ {"Web", 1} }, teachesSource="lore", spots={ {"Wetlands", 58.83, 63.97} }, zones={ "Wetlands" } }, -- passed on
     [1765] = { name="Worg", family="Wolf", levelMin=10, levelMax=11, speed=2, speedSource="tame", teaches={ {"Bite", 2}, {"Furious Howl", 1} }, teachesSource="tame", spots={ {"Silverpine Forest", 66.91, 5.85} }, zones={ "Silverpine Forest" } },
     [1778] = { name="Ferocious Grizzled Bear", family="Bear", levelMin=11, levelMax=12, speed=2, speedSource="tame", teaches={ {"Claw", 2} }, teachesSource="tame", spots={ {"Silverpine Forest", 53.13, 43.7} }, zones={ "Silverpine Forest" } },
     [2350] = { name="Forest Moss Creeper", family="Spider", levelMin=20, levelMax=21, speed=2, speedSource="tame", teaches={ {"Bite", 3} }, teachesSource="tame", spots={ {"Hillsbrad Foothills", 58.98, 28.8} }, zones={ "Hillsbrad Foothills" } },

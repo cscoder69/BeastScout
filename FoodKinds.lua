@@ -83,6 +83,7 @@ ns.FOOD_KINDS = {
     [13927] = { "Fish" },
     [13930] = { "Fish", "Meat" },
     [13932] = { "Fish", "Meat" },
+    [16170] = { "Cheese", "Fruit", "Fungus" },
     [16766] = { "Fish" },
     [16971] = { "Meat" },
     [17222] = { "Fish", "Meat" },
