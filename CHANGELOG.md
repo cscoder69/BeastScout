@@ -1,5 +1,13 @@
 # BeastScout changelog
 
+## 0.14.14
+
+- New from players' tames: Broken Tooth (Dash 1, Faster Attack 7: the 1.0 cat), Vilebranch Raiding Wolf (Bite 7, Dash 3, Faster Attack 1: a 1.7 wolf), Nightsaber (Cower 1, Faster Attack 4: a 1.4 cat), Nightsaber Stalker (Faster Attack 4: a 1.4 cat), Diseased Wolf (Bite 7), Naraxis (Bite 4), Darkfang Venomspitter (Web 3), Scorpid Terror (Scorpid Poison 2), Webwood Venomfang (Bite 1) and Vuldren, a fox on Zephras Isle (Bite 1). Longsnout (Charge 1), known only by its spawn points until now, is confirmed by tames. From Beast Lore: Sand Crawler in the Riverglades (Pinch 3).
+- New spawn points from players: Kurzen War Tiger, Kurzen War Panther, Sorrow Spinner, Sawtooth Crocolisk, Young Sawtooth Crocolisk, Mottled Drywallow Crocolisk, Bloodfen Raptor, Darkmist Spider, Darkmist Recluse and Darkfang Creeper.
+- Prairie Stalker's Faster Attack 4 and 1.4 speed, added in 0.14.11, are unconfirmed again, so its tooltip is back to the Handbook's 1.5 until more hunters tame one.
+- More players confirming about 50 other beasts, and 101 foods bundled, 58 of them pinned to one kind (was 57).
+- Hunters like you have now shared skills and speeds for 253 beasts (25 the Handbook never had), plus spawn points for 67 more.
+
 ## 0.14.13
 
 - New from players' tames: Urs'anah (Claw 1, Slower Attack 2: a 2.5 bear on Zephras Isle), Hyjal Owl (Mine! 5), Searing Lava Spider (Web 4), Giant Darkfang Spider (Web 3) and Drywallow Daggermaw (Bite 6). Darkfang Spider (Bite 5) and Giant Foreststrider (Cower 2), known only by their spawn points until now, are confirmed by tames, and so is Leech Stalker's Web 1, known until now from Beast Lore.
