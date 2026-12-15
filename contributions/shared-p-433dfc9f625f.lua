@@ -7,4 +7,4 @@
     [1553] = { name="Greater Duskbat", family="Bat", levelMin=6, levelMax=7, speed=2, speedSource="tame", teaches={ {"Cower", 1} }, teachesSource="tame", spots={ {"Tirisfal Glades", 37.22, 48.08} }, zones={ "Tirisfal Glades" } }, -- passed on
     [1689] = { name="Scarred Crag Boar", family="Boar", levelMin=9, levelMax=10, speed=2, speedSource="tame", teaches={ {"Charge", 1} }, teachesSource="tame", spots={ {"Dun Morogh", 74.93, 49.27} }, zones={ "Dun Morogh" } },
     [276111] = { name="Ghostfang", family="Cat", levelMin=10, levelMax=10, speed=2, speedSource="tame", teaches={ {"Claw", 2} }, teachesSource="tame", spots={ {"Dun Morogh", 75.16, 61.71} }, zones={ "Dun Morogh" } },
-    [277645] = { name="Gray Fox", family="Fox", levelMin=22, levelMax=23, speed=2, speedSource="tame", teaches={ {"Trickster's Dance", 1} }, teachesSource="tame", spots={ {"Duskwood", 13.75, 32.1} }, zones={ "Duskwood" } },
+    [277645] = { name="Gray Fox", family="Fox", levelMin=22, levelMax=23, speed=2, speedSource="tame", teaches={ {"Trickster's Dance", 1} }, teachesSource="tame", spots={ {"Duskwood", 33.08, 60.21} }, zones={ "Duskwood" } },

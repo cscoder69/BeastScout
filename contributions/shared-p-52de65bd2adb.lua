@@ -3,6 +3,7 @@
 -- author: p-52de65bd2adb
     [681] = { name="Young Stranglethorn Tiger", family="Cat", levelMin=30, levelMax=31, speed=1.3, speedSource="tame", teaches={ {"Cower", 3}, {"Faster Attack", 5} }, teachesSource="tame", spots={ {"Stranglethorn Vale", 38.2, 13.65} }, zones={ "Stranglethorn Vale" } },
     [731] = { name="King Bangalash", family="Cat", levelMin=43, levelMax=43, speed=1.4, speedSource="tame", teaches={ {"Claw", 6}, {"Faster Attack", 4}, {"Prowl", 2} }, teachesSource="tame", spots={ {"Stranglethorn Vale", 39.08, 35.65} }, zones={ "Stranglethorn Vale" } },
+    [2356] = { name="Elder Gray Bear", family="Bear", levelMin=25, levelMax=26, speed=2, speedSource="tame", teaches={ {"Swipe", 2} }, teachesSource="tame", spots={ {"Hillsbrad Foothills", 39.13, 61.27} }, zones={ "Hillsbrad Foothills" } },
     [2728] = { name="Feral Crag Coyote", family="Wolf", levelMin=37, levelMax=38, speed=2, speedSource="tame", teaches={ {"Dash", 1} }, teachesSource="tame", spots={ {"Badlands", 51.24, 51.79} }, zones={ "Badlands" } },
     [2731] = { name="Ridge Stalker", family="Cat", levelMin=36, levelMax=37, speed=1.3, speedSource="tame", teaches={ {"Cower", 4}, {"Faster Attack", 5}, {"Prowl", 1} }, teachesSource="tame", spots={ {"Badlands", 57.62, 53.83} }, zones={ "Badlands" } },
     [2753] = { name="Barnabus", family="Wolf", levelMin=38, levelMax=38, speed=2, speedSource="tame", teaches={ {"Bite", 5} }, teachesSource="tame", spots={ {"Badlands", 47.6, 75.86} }, zones={ "Badlands" } },

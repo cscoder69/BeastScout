@@ -1,5 +1,14 @@
 -- Shared in game by another BeastScout player, synced by tools/sync_local.py.
 -- Only beasts at least two players agreed on. Kept until that player reports again.
 -- author: p-80aac121edb1
+    [681] = { name="Tigre joven de Tuercespina", family="Cat", levelMin=30, levelMax=31, speed=1.3, speedSource="tame", teaches={ {"Cower", 3}, {"Faster Attack", 5} }, teachesSource="tame", spots={ {"Stranglethorn Vale", 34.41, 12.03} }, zones={ "Stranglethorn Vale" } },
+    [684] = { name="Pantera Faucesombría", family="Cat", levelMin=37, levelMax=38, speed=1.5, speedSource="tame", teaches={ {"Faster Attack", 3}, {"Prowl", 1} }, teachesSource="tame", spots={ {"Stranglethorn Vale", 37.84, 41.7} }, zones={ "Stranglethorn Vale" } },
+    [729] = { name="Sin'Dall", family="Cat", levelMin=37, levelMax=37, speed=1.3, speedSource="tame", teaches={ {"Dash", 1}, {"Faster Attack", 5} }, teachesSource="tame", spots={ {"Stranglethorn Vale", 31.77, 13.54} }, zones={ "Stranglethorn Vale" } },
+    [736] = { name="Pantera", family="Cat", levelMin=32, levelMax=43, speed=1.3, speedSource="tame", teaches={ {"Cower", 3}, {"Faster Attack", 5} }, teachesSource="tame", spots={ {"Stranglethorn Vale", 30.4, 9.27} }, zones={ "Stranglethorn Vale" } },
     [833] = { name="Coyote líder", family="Wolf", levelMin=12, levelMax=12, speed=2, speedSource="tame", teaches={ {"Bite", 2}, {"Furious Howl", 1} }, teachesSource="tame", spots={ {"Westfall", 36.03, 27.66} }, zones={ "Westfall" } },
     [834] = { name="Coyote", family="Wolf", levelMin=10, levelMax=11, speed=2, speedSource="tame", teaches={ {"Bite", 2} }, teachesSource="tame", spots={ {"Westfall", 40.49, 28.72} }, zones={ "Westfall" } },
+    [1085] = { name="Tigre de Tuercespina mayor", family="Cat", levelMin=34, levelMax=35, speed=1.3, speedSource="tame", teaches={ {"Faster Attack", 5} }, teachesSource="tame", spots={ {"Stranglethorn Vale", 35.57, 18} }, zones={ "Stranglethorn Vale" } },
+    [4139] = { name="Terror escórpido", family="Scorpid", levelMin=33, levelMax=34, speed=2, speedSource="tame", teaches={ {"Scorpid Poison", 2} }, teachesSource="tame", spots={ {"Thousand Needles", 75.61, 81.39} }, zones={ "Thousand Needles" } },
+    [4143] = { name="Mordedor brillavalva", family="Turtle", levelMin=34, levelMax=35, speed=2, speedSource="tame", teaches={ {"Bite", 5} }, teachesSource="tame", spots={ {"Thousand Needles", 74.14, 83.36} }, zones={ "Thousand Needles" } },
+    [263343] = { name="Águila ratonera de las bajas llanuras", family="Carrion Bird", levelMin=37, levelMax=38, speed=2, speedSource="tame", teaches={ {"Claw", 5} }, teachesSource="tame", spots={ {"Riverglades", 65.71, 59.43} }, zones={ "Riverglades" } },
+    [263348] = { name="Zancaalta errante", family="Tallstrider", levelMin=37, levelMax=38, speed=2, speedSource="tame", teaches={ {"Cower", 4}, {"Dust Cloud", 3} }, teachesSource="tame", spots={ {"Riverglades", 65.7, 59.26} }, zones={ "Riverglades" } },

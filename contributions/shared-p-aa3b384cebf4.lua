@@ -2,6 +2,7 @@
 -- Only beasts at least two players agreed on. Kept until that player reports again.
 -- author: p-aa3b384cebf4
     [2089] = { name="Crocolisco gigante de Los Humedales", family="Crocolisk", levelMin=25, levelMax=26, speed=2, speedSource="tame", teaches={ {"Bite", 4} }, teachesSource="tame", spots={ {"Wetlands", 24.61, 21.99} }, zones={ "Wetlands" } },
+    [4143] = { name="Mordedor brillavalva", family="Turtle", levelMin=34, levelMax=35, speed=2, speedSource="tame", teaches={ {"Bite", 5} }, teachesSource="tame", spots={ {"Thousand Needles", 84.55, 57.74} }, zones={ "Thousand Needles" } },
     [5272] = { name="Oso Cueracero grisáceo", family="Bear", levelMin=44, levelMax=45, speed=2, speedSource="tame", teaches={ {"Swipe", 3} }, teachesSource="tame", spots={ {"Feralas", 54.54, 49.18} }, zones={ "Feralas" } },
     [5286] = { name="Corredor Dientelargo", family="Wolf", levelMin=40, levelMax=41, speed=2, speedSource="tame", teaches={ {"Bite", 6}, {"Dash", 2}, {"Furious Howl", 3} }, teachesSource="tame", spots={ {"Feralas", 69.92, 45.17} }, zones={ "Feralas" } },
     [5422] = { name="Cazador escórpido", family="Scorpid", levelMin=40, levelMax=41, speed=2, speedSource="tame", teaches={ {"Claw", 6}, {"Scorpid Poison", 3} }, teachesSource="tame", spots={ {"Tanaris", 61.36, 29.22} }, zones={ "Tanaris" } },

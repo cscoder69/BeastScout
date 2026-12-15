@@ -1,6 +1,7 @@
 -- Shared in game by another BeastScout player, synced by tools/sync_local.py.
 -- Only beasts at least two players agreed on. Kept until that player reports again.
 -- author: p-37d36f2827ea
+    [1125] = { name="Jabalí del risco", family="Boar", levelMin=5, levelMax=6, teaches={ {"Charge", 1} }, teachesSource="lore", spots={ {"Dun Morogh", 44.98, 55.27} }, zones={ "Dun Morogh" } },
     [1185] = { name="Rondadora de bosque", family="Spider", levelMin=17, levelMax=18, speed=2, speedSource="tame", teaches={ {"Bite", 3} }, teachesSource="tame", spots={ {"Loch Modan", 73.18, 35.43} }, zones={ "Loch Modan" } },
     [1189] = { name="Patriarca oso negro", family="Bear", levelMin=16, levelMax=17, speed=2, speedSource="tame", teaches={ {"Claw", 3} }, teachesSource="tame", spots={ {"Loch Modan", 62.95, 28.06} }, zones={ "Loch Modan" } },
     [1192] = { name="Jabalí montés mayor", family="Boar", levelMin=16, levelMax=17, speed=2, speedSource="tame", teaches={ {"Charge", 2} }, teachesSource="tame", spots={ {"Loch Modan", 62.49, 38.06} }, zones={ "Loch Modan" } },
