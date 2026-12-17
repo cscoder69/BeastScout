@@ -106,6 +106,20 @@ def main():
         merge_contributions(scripts)[900002]["name"] == "Ghostfang Alpha")
     checks["one in another script is kept when it's all there is"] = (
         merge_contributions(scripts[1:])[900002]["name"] == "幽牙头狼")
+    # French without accents: only the player's other names give it away.
+    english = {1: {"name": "Highland Raptor"}, 2: {"name": "Giant Moss Creeper"}}
+    bear = '    [900003] = { name="%s", family="Bear", teaches={ {"Swipe", 4} }, teachesSource="tame" },%s'
+    raptor = '    [1] = { name="Raptor des hautes-terres", family="Raptor", teaches={ {"Bite", 1} }, teachesSource="tame" },'
+    tainted = contrib(tmp, "french-a.lua", "-- author: a", bear % ("Tainted Hyjal Bear", ""))
+    ours = [contrib(tmp, f"french-{p}.lua", f"-- author: {p}", raptor, bear % ("Ours d'Hyjal corrompu", ""))
+            for p in "bc"]
+    checks["an English name beats plain-letter French, even outnumbered"] = (
+        merge_contributions([tainted] + ours, english)[900003]["name"] == "Tainted Hyjal Bear")
+    checks["a French name is kept when it's all there is"] = (
+        merge_contributions(ours, english)[900003]["name"] == "Ours d'Hyjal corrompu")
+    relay = contrib(tmp, "french-d.lua", "-- author: d", raptor, bear % ("Tainted Hyjal Bear", " -- passed on"))
+    checks["a name passed on by a French player isn't taken for French"] = (
+        merge_contributions([relay] + ours, english)[900003]["name"] == "Tainted Hyjal Bear")
     out_dir = Path(tmp) / "out"
     out_dir.mkdir()
     build_bestiary.build(str(Path(tmp) / "shared-*.lua"), out_dir=out_dir)

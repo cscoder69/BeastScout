@@ -234,13 +234,27 @@ def author_of(path):
     return m.group(1).lower() if m else "file:" + Path(path).name
 
 
-def merge_contributions(paths):
+def foreign_names(path, handbook):
+    """The beasts this file names in another language than English: all the
+    player's own lines, when most of their names for beasts the Hunter's
+    Handbook knows differ from its English ones. Lines passed on for someone
+    else say nothing about the player's language, so they never count."""
+    text = Path(path).read_text(encoding="utf-8")
+    own = parse_ours_text("\n".join(line for line in text.splitlines() if not line.rstrip().endswith("-- passed on")))
+    known = [b["name"] == handbook[i]["name"] for i, b in own.items()
+             if b["name"] and handbook.get(i, {}).get("name")]
+    return set(own) if known.count(False) > known.count(True) else set()
+
+
+def merge_contributions(paths, handbook=None):
     # One report per author per beast: a player who exports and submits
     # everything again replaces their old report instead of counting twice.
     latest_by_author = {}
     for order, path in enumerate(paths):
         author = author_of(path)
+        foreign = foreign_names(path, handbook or {})
         for npc_id, b in parse_ours(path).items():
+            b["foreignName"] = npc_id in foreign
             latest_by_author[(npc_id, author)] = (order, b)
     reports = {}
     for (npc_id, _), row in sorted(latest_by_author.items(), key=lambda kv: kv[1][0]):
@@ -253,9 +267,13 @@ def merge_contributions(paths):
         # The name most reports use (a lone report in another language loses).
         # A name in plain English letters beats one in another script
         # (Chinese, Russian), however many use it: most players read Latin
-        # letters, and the server's own names are English.
+        # letters, and the server's own names are English. French or Spanish
+        # can be plain letters too ("Ours d'Hyjal corrompu"), so a name only
+        # players of another language use loses as well.
         names = [b["name"] for _, b in rows if b["name"]]
-        name = max(reversed(names), key=lambda n: (n.isascii(), names.count(n))) if names else latest["name"]
+        maybe_english = {b["name"] for _, b in rows if not b["foreignName"]}
+        name = max(reversed(names), key=lambda n: (n.isascii(), n in maybe_english, names.count(n))) \
+            if names else latest["name"]
         out = {"name": name, "family": latest["family"]}
         lows = [b["levelMin"] for _, b in rows if b["levelMin"] is not None]
         highs = [b["levelMax"] for _, b in rows if b["levelMax"] is not None]
@@ -500,8 +518,8 @@ def build(contributions=DEFAULT_CONTRIBUTIONS, handbook_path=DEFAULT_HANDBOOK, o
         return (int(m.group(1)) if m else 0, p)
     paths = sorted(glob.glob(contributions), key=order_key)
 
-    community = merge_contributions(paths)
     handbook = parse_handbook(handbook_path)
+    community = merge_contributions(paths, handbook)
     # Shares arrive in each player's game language ("Oso viejo de Vallefresno");
     # where the Hunter's Handbook knows the beast, its English name wins.
     for npc_id, b in community.items():
