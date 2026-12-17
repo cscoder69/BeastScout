@@ -1,5 +1,13 @@
 # BeastScout changelog
 
+## 0.14.15
+
+- New from players' tames: Bhag'thera (Dash 2, and a 2.0 speed: the Handbook has Faster Attack 3 and 1.5), Tainted Hyjal Bear (Swipe 4), Matriarch Bristlefur (Claw 2, Slower Attack 2: a 2.5 bear), Vale Screecher (Dive 2, Lightning Breath 4), Sand Crawler in Westfall (Pinch 1), Sri'skulk (Bite 2, Web 1), Encrusted Surf Crawler (Claw 2) and Rabid Blisterpaw (Dash 2). Gray Forest Wolf (Bite 1, Faster Attack 1: a 1.7 wolf), known only by its spawn points until now, is confirmed by tames, and Fire Roc (Dive 2) is back. From Beast Lore: Mottled Boar (Charge 1) and Vuldren Alpha (Bite 2, Trickster's Dance 1).
+- Prairie Stalker is a 1.4 wolf with Faster Attack 4 again: more tames agree on it.
+- New spawn points from players: Bloodscalp Tiger, Saltwater Crocolisk and Sewer Beast, and more players confirming about 70 other beasts.
+- More food kinds shared by players: 105 foods bundled, 65 of them pinned to one kind (was 58).
+- Hunters like you have now shared skills and speeds for 265 beasts (26 the Handbook never had), plus spawn points for 69 more.
+
 ## 0.14.14
 
 - New from players' tames: Broken Tooth (Dash 1, Faster Attack 7: the 1.0 cat), Vilebranch Raiding Wolf (Bite 7, Dash 3, Faster Attack 1: a 1.7 wolf), Nightsaber (Cower 1, Faster Attack 4: a 1.4 cat), Nightsaber Stalker (Faster Attack 4: a 1.4 cat), Diseased Wolf (Bite 7), Naraxis (Bite 4), Darkfang Venomspitter (Web 3), Scorpid Terror (Scorpid Poison 2), Webwood Venomfang (Bite 1) and Vuldren, a fox on Zephras Isle (Bite 1). Longsnout (Charge 1), known only by its spawn points until now, is confirmed by tames. From Beast Lore: Sand Crawler in the Riverglades (Pinch 3).
