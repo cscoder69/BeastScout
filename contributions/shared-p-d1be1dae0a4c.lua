@@ -7,3 +7,4 @@
     [822] = { name="Young Forest Bear", family="Bear", levelMin=8, levelMax=9, speed=2.5, speedSource="tame", teaches={ {"Claw", 2}, {"Slower Attack", 2} }, teachesSource="tame", spots={ {"Elwynn Forest", 69, 65.81} }, zones={ "Elwynn Forest" } },
     [1189] = { name="Black Bear Patriarch", family="Bear", levelMin=16, levelMax=17, speed=2, speedSource="tame", teaches={ {"Claw", 3} }, teachesSource="tame", spots={ {"Loch Modan", 78.26, 39.98} }, zones={ "Loch Modan" } },
     [1225] = { name="Ol' Sooty", family="Bear", levelMin=20, levelMax=20, speed=2, speedSource="tame", teaches={ {"Claw", 3} }, teachesSource="tame", spots={ {"Loch Modan", 37.69, 62.38} }, zones={ "Loch Modan" } },
+    [276189] = { name="Matriarch Bristlefur", family="Bear", levelMin=10, levelMax=10, speed=2.5, speedSource="tame", teaches={ {"Claw", 2}, {"Slower Attack", 2} }, teachesSource="tame", spots={ {"Elwynn Forest", 59.26, 79.25} }, zones={ "Elwynn Forest" } },

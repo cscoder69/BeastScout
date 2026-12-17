@@ -3,6 +3,8 @@
 -- author: p-a7339e065601
     [681] = { name="Young Stranglethorn Tiger", family="Cat", levelMin=30, levelMax=31, speed=1.3, speedSource="tame", teaches={ {"Cower", 3}, {"Faster Attack", 5} }, teachesSource="tame", spots={ {"Stranglethorn Vale", 34.81, 12.18} }, zones={ "Stranglethorn Vale" } },
     [682] = { name="Stranglethorn Tiger", family="Cat", levelMin=32, levelMax=33, speed=1.3, speedSource="tame", teaches={ {"Dash", 1}, {"Faster Attack", 5} }, teachesSource="tame", spots={ {"Stranglethorn Vale", 30.48, 13.13} }, zones={ "Stranglethorn Vale" } },
+    [687] = { name="Jungle Stalker", family="Raptor", levelMin=40, levelMax=41, speed=2, speedSource="tame", teaches={ {"Savage Rend", 3} }, teachesSource="tame", spots={ {"Stranglethorn Vale", 31.8, 42.31} }, zones={ "Stranglethorn Vale" } },
+    [728] = { name="Bhag'thera", family="Cat", levelMin=40, levelMax=40, speed=2, speedSource="tame", teaches={ {"Dash", 2} }, teachesSource="tame", spots={ {"Stranglethorn Vale", 47.92, 28.78} }, zones={ "Stranglethorn Vale" } },
     [1019] = { name="Elder Razormaw", family="Raptor", levelMin=29, levelMax=29, speed=2, speedSource="tame", teaches={ {"Savage Rend", 2} }, teachesSource="tame", spots={ {"Wetlands", 68.65, 35.6} }, zones={ "Wetlands" } },
     [1022] = { name="Mottled Scytheclaw", family="Raptor", levelMin=25, levelMax=26, speed=2, speedSource="tame", teaches={ {"Savage Rend", 2} }, teachesSource="tame", spots={ {"Wetlands", 35.7, 44.2} }, zones={ "Wetlands" } },
     [1108] = { name="Mistvale Gorilla", family="Gorilla", levelMin=32, levelMax=33, speed=2, speedSource="tame", teaches={ {"Thunderstomp", 1} }, teachesSource="tame", spots={ {"Stranglethorn Vale", 36.81, 17.46} }, zones={ "Stranglethorn Vale" } },

@@ -3,6 +3,7 @@
 -- author: p-378f02711495
     [682] = { name="Stranglethorn Tiger", family="Cat", levelMin=32, levelMax=33, speed=1.3, speedSource="tame", teaches={ {"Dash", 1}, {"Faster Attack", 5} }, teachesSource="tame", spots={ {"Stranglethorn Vale", 45.95, 16.71} }, zones={ "Stranglethorn Vale" } },
     [687] = { name="Jungle Stalker", family="Raptor", levelMin=40, levelMax=41, speed=2, speedSource="tame", teaches={ {"Savage Rend", 3} }, teachesSource="tame", spots={ {"Stranglethorn Vale", 31.6, 39.72} }, zones={ "Stranglethorn Vale" } },
+    [731] = { name="King Bangalash", family="Cat", levelMin=43, levelMax=43, speed=1.4, speedSource="tame", teaches={ {"Claw", 6}, {"Faster Attack", 4}, {"Prowl", 2} }, teachesSource="tame", spots={ {"Stranglethorn Vale", 38.21, 37.59} }, zones={ "Stranglethorn Vale" } },
     [1085] = { name="Elder Stranglethorn Tiger", family="Cat", levelMin=34, levelMax=35, speed=1.3, speedSource="tame", teaches={ {"Faster Attack", 5} }, teachesSource="tame", spots={ {"Stranglethorn Vale", 31.51, 18.7} }, zones={ "Stranglethorn Vale" } },
     [1258] = { name="Black Ravager Mastiff", family="Wolf", levelMin=25, levelMax=26, speed=2, speedSource="tame", teaches={ {"Bite", 4}, {"Furious Howl", 2} }, teachesSource="tame", spots={ {"Duskwood", 67.01, 32.76} }, zones={ "Duskwood" } },
     [1417] = { name="Young Wetlands Crocolisk", family="Crocolisk", levelMin=22, levelMax=22, speed=2, speedSource="tame", teaches={ {"Dismember", 1} }, teachesSource="tame", spots={ {"Wetlands", 5.06, 63.51} }, zones={ "Wetlands" } },

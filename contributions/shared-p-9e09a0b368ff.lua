@@ -2,6 +2,7 @@
 -- Only beasts at least two players agreed on. Kept until that player reports again.
 -- author: p-9e09a0b368ff
     [1258] = { name="Black Ravager Mastiff", family="Wolf", levelMin=25, levelMax=26, speed=2, speedSource="tame", teaches={ {"Bite", 4}, {"Furious Howl", 2} }, teachesSource="tame", spots={ {"Duskwood", 67.16, 36.36} }, zones={ "Duskwood" } },
+    [2356] = { name="Elder Gray Bear", family="Bear", levelMin=25, levelMax=26, speed=2, speedSource="tame", teaches={ {"Swipe", 2} }, teachesSource="tame", spots={ {"Hillsbrad Foothills", 75.6, 32.75} }, zones={ "Hillsbrad Foothills" } },
     [3810] = { name="Elder Ashenvale Bear", family="Bear", levelMin=25, levelMax=26, speed=2, speedSource="tame", teaches={ {"Claw", 4} }, teachesSource="tame", spots={ {"Ashenvale", 61.63, 64} }, zones={ "Ashenvale" } },
     [4724] = { name="Sandstrider", family="Tallstrider", levelMin=30, levelMax=31, speed=2, speedSource="tame", teaches={ {"Dash", 1}, {"Dust Cloud", 2} }, teachesSource="tame", spots={ {"Desolace", 41.28, 25.03} }, zones={ "Desolace" } },
     [250927] = { name="Shadowgale Ursera", family="Bear", levelMin=10, levelMax=11, speed=2, speedSource="tame", teaches={ {"Claw", 2} }, teachesSource="tame", spots={ {"Zephras Isle", 57.52, 42.71} }, zones={ "Zephras Isle" } },

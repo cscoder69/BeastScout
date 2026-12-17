@@ -2,7 +2,7 @@
 -- Only beasts at least two players agreed on. Kept until that player reports again.
 -- author: p-53fd8759ab35
     [1817] = { name="Diseased Wolf", family="Wolf", levelMin=53, levelMax=54, speed=2, speedSource="tame", teaches={ {"Bite", 7} }, teachesSource="tame", spots={ {"Western Plaguelands", 45.43, 38.04} }, zones={ "Western Plaguelands" } },
-    [2522] = { name="Jaguero Stalker", family="Cat", levelMin=50, levelMax=50, speed=2, speedSource="tame", teaches={ {"Cower", 5}, {"Prowl", 3} }, teachesSource="tame", spots={ {"Stranglethorn Vale", 38.07, 79.75} }, zones={ "Stranglethorn Vale" } },
+    [2522] = { name="Jaguero Stalker", family="Cat", levelMin=50, levelMax=50, speed=2, speedSource="tame", teaches={ {"Cower", 5}, {"Prowl", 3} }, teachesSource="tame", spots={ {"Stranglethorn Vale", 38.41, 83.09} }, zones={ "Stranglethorn Vale" } },
     [7445] = { name="Elder Shardtooth", family="Bear", levelMin=57, levelMax=58, speed=2, speedSource="tame", teaches={ {"Claw", 8} }, teachesSource="tame", spots={ {"Winterspring", 58.59, 22.3} }, zones={ "Winterspring" } },
     [7446] = { name="Rabid Shardtooth", family="Bear", levelMin=59, levelMax=60, speed=2, speedSource="tame", teaches={ {"Bite", 8}, {"Swipe", 5} }, teachesSource="tame", spots={ {"Winterspring", 57.3, 69.38} }, zones={ "Winterspring" } },
     [7455] = { name="Winterspring Owl", family="Bird of Prey", levelMin=54, levelMax=56, speed=2, speedSource="tame", teaches={ {"Dive", 3}, {"Mine!", 4} }, teachesSource="tame", spots={ {"Winterspring", 55.54, 28.53} }, zones={ "Winterspring" } },

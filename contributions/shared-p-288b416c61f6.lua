@@ -2,10 +2,11 @@
 -- Only beasts at least two players agreed on. Kept until that player reports again.
 -- author: p-288b416c61f6
     [454] = { name="Young Goretusk", family="Boar", levelMin=12, levelMax=13, speed=2, speedSource="tame", teaches={ {"Charge", 2} }, teachesSource="tame", spots={ {"Westfall", 50.83, 20.89} }, zones={ "Westfall" } },
+    [830] = { name="Sand Crawler", family="Crab", levelMin=14, levelMax=14, speed=2, speedSource="tame", teaches={ {"Pinch", 1} }, teachesSource="tame", spots={ {"Westfall", 46.39, 9.32} }, zones={ "Westfall" } },
     [834] = { name="Coyote", family="Wolf", levelMin=10, levelMax=11, speed=2, speedSource="tame", teaches={ {"Bite", 2} }, teachesSource="tame", spots={ {"Westfall", 50.79, 37.29} }, zones={ "Westfall" } },
     [1018] = { name="Highland Razormaw", family="Raptor", levelMin=27, levelMax=28, speed=2, speedSource="tame", teaches={ {"Savage Rend", 2} }, teachesSource="tame", spots={ {"Wetlands", 68.6, 28.68} }, zones={ "Wetlands" } }, -- passed on
-    [3099] = { name="Dire Mottled Boar", family="Boar", levelMin=6, levelMax=7, speed=2, speedSource="tame", teaches={ {"Charge", 1} }, teachesSource="tame", spots={ {"Durotar", 51.95, 65.2} }, zones={ "Durotar" } }, -- passed on
-    [3226] = { name="Corrupted Scorpid", family="Scorpid", levelMin=10, levelMax=11, speed=2, speedSource="tame", teaches={ {"Scorpid Poison", 1} }, teachesSource="tame", spots={ {"Durotar", 34.92, 48.49} }, zones={ "Durotar" } }, -- passed on
+    [3099] = { name="Dire Mottled Boar", family="Boar", levelMin=6, levelMax=7, speed=2, speedSource="tame", teaches={ {"Charge", 1} }, teachesSource="tame", spots={ {"Durotar", 51.59, 56.78} }, zones={ "Durotar" } }, -- passed on
+    [3100] = { name="Elder Mottled Boar", family="Boar", levelMin=8, levelMax=9, speed=2, speedSource="tame", teaches={ {"Charge", 1} }, teachesSource="tame", spots={ {"Durotar", 46.11, 20.27} }, zones={ "Durotar" } }, -- passed on
     [3461] = { name="Oasis Snapjaw", family="Turtle", levelMin=15, levelMax=16, speed=2, speedSource="tame", teaches={ {"Bite", 2} }, teachesSource="tame", spots={ {"The Barrens", 56.16, 41.53} }, zones={ "The Barrens" } }, -- passed on
-    [4127] = { name="Hecklefang Hyena", family="Hyena", levelMin=15, levelMax=16, speed=2, speedSource="tame", teaches={ {"Tendon Rip", 1} }, teachesSource="tame", spots={ {"The Barrens", 40.51, 25.74} }, zones={ "The Barrens" } }, -- passed on
+    [4127] = { name="Hecklefang Hyena", family="Hyena", levelMin=15, levelMax=16, speed=2, speedSource="tame", teaches={ {"Tendon Rip", 1} }, teachesSource="tame", spots={ {"The Barrens", 49.78, 41.98} }, zones={ "The Barrens" } }, -- passed on
     [276111] = { name="Ghostfang", family="Cat", levelMin=10, levelMax=10, speed=2, speedSource="tame", teaches={ {"Claw", 2} }, teachesSource="tame", spots={ {"Dun Morogh", 74.36, 62.05} }, zones={ "Dun Morogh" } },

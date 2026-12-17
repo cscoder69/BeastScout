@@ -2,9 +2,6 @@
 -- Only beasts at least two players agreed on. Kept until that player reports again.
 -- author: p-85f72dc5642c
     [3035] = { name="Flatland Cougar", family="Cat", levelMin=7, levelMax=8, speed=2, speedSource="tame", teaches={ {"Cower", 1} }, teachesSource="tame", spots={ {"Mulgore", 40.46, 44.95} }, zones={ "Mulgore" } }, -- passed on
-    [3424] = { name="Thunderhawk Cloudscraper", family="Wind Serpent", levelMin=20, levelMax=22, speed=2, speedSource="tame", teaches={ {"Lightning Breath", 2} }, teachesSource="tame", spots={ {"The Barrens", 45.26, 64.26} }, zones={ "The Barrens" } }, -- passed on
-    [4117] = { name="Cloud Serpent", family="Wind Serpent", levelMin=25, levelMax=26, teaches={ {"Lightning Breath", 3} }, teachesSource="lore", spots={ {"Thousand Needles", 39.77, 35.39} }, zones={ "Thousand Needles" } }, -- passed on
-    [6508] = { name="Venomhide Ravasaur", family="Raptor", levelMin=50, levelMax=51, speed=2, speedSource="tame", teaches={ {"Savage Rend", 5} }, teachesSource="tame", spots={ {"Un'Goro Crater", 70.21, 57.43} }, zones={ "Un'Goro Crater" } }, -- passed on
     [250868] = { name="Vuldren", family="Fox", levelMin=6, levelMax=6, speed=2, speedSource="tame", teaches={ {"Bite", 1} }, teachesSource="tame", spots={ {"Zephras Isle", 43.17, 50.96} }, zones={ "Zephras Isle" } },
     [250927] = { name="Shadowgale Ursera", family="Bear", levelMin=10, levelMax=11, speed=2, speedSource="tame", teaches={ {"Claw", 2} }, teachesSource="tame", spots={ {"Zephras Isle", 54.93, 38.22} }, zones={ "Zephras Isle" } },
     [250928] = { name="Highlands Ursera", family="Bear", levelMin=7, levelMax=8, speed=2.5, speedSource="tame", teaches={ {"Claw", 1}, {"Slower Attack", 2} }, teachesSource="tame", spots={ {"Zephras Isle", 46.44, 57.9} }, zones={ "Zephras Isle" } },
