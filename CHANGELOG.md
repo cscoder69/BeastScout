@@ -1,10 +1,12 @@
 # BeastScout changelog
 
-## Unreleased
+## 0.14.16
 
-- New on your own pet's tooltip, as a player asked: its attack speed (and its speed right now when a buff or a slow changes it), what it eats (green: you carry food for it), the skills it can train at its level with its free training points, the ones it needs more points for, and better ranks it could learn from a tame. Open Beast Training once so BeastScout knows what you can teach.
+- New on your own pet's tooltip, suggested by pnp on CurseForge: its attack speed (and its speed right now when a buff or a slow changes it), what it eats (green: you carry food for it), the skills it can train at its level with its free training points, the ones it needs more points for, and better ranks it could learn from a tame. Open Beast Training once so BeastScout knows what you can teach.
 - Each part of your pet's tooltip has its own switch in the settings (/bs settings). If you had turned your pet's tooltip off, the new parts stay off too.
 - Fixed: upgrades showed a skill's full training point cost even when your pet knew a lower rank. A new rank refunds the old one, so Claw 2 shows 3 points, not 4, for a pet with Claw 1.
+- New spawn points in Stranglethorn Vale: Lashtail Raptor, and more for Shadowmaw Panther, Bhag'thera, Sin'Dall, Elder Stranglethorn Tiger and others. More players confirmed 20 other beasts.
+- Hunters like you have now shared skills and speeds for 265 beasts (26 the Handbook never had), plus spawn points for 70 more.
 
 ## 0.14.15
 
