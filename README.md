@@ -7,9 +7,17 @@ A small World of Warcraft: Forever addon for hunters. Hover over a wild beast an
 - **Family:** the abilities its family can learn and the pet level for each.
 - **Diet:** what the family eats. The kinds you carry food for show in green, and the food in your bags it eats is named. BeastScout learns each food's kind from the pets you have out, and from other BeastScout players' pets, so a hunter with only a bear still sees Meat in green on a spider.
 - **Pet food:** item tooltips say whether your summoned pet will eat it.
-- **Upgrade for your pet:** if your current pet could use something the beast teaches, e.g. `Upgrade for Shal'ma: Bite 2 (has 1, 4 TP)`, or `Claw 3 (at pet level 16)` when your pet is too young. Only skills your pet's family can learn and that beat what it already knows are shown. Faster/Slower Attack never are: they only come with a tame.
+- **Upgrade for your pet:** if your current pet could use something the beast teaches, e.g. `Upgrade for Shal'ma: Bite 2 (has 1, 3 TP)`, or `Claw 3 (at pet level 16)` when your pet is too young. Only skills your pet's family can learn and that beat what it already knows are shown. Faster/Slower Attack never are: they only come with a tame.
 
-Hover over your own pet to see its **loyalty**, **happiness** (and whether loyalty is rising) and **free training points**.
+Hover over your own pet to see:
+
+- its **attack speed**, and its speed right now when a buff or a slow changes it
+- **what it eats**, with the kinds you carry food for in green
+- its **loyalty**, **happiness** (and whether loyalty is rising) and **free training points**
+- **what it can train** at Beast Training at its level, and what it needs more points for (open Beast Training once so BeastScout knows your skills)
+- **what it could learn from a tame:** better ranks for its level that you'd have to tame a beast for first
+
+Each of these can be turned off in the settings.
 
 The extra lines only show up for hunters. No other addon is needed. It works on any client language: names from the game are matched by spell and map IDs, though BeastScout's own labels are in English.
 
@@ -24,7 +32,7 @@ Hovering a beast shows its pet attack speed, what it teaches and where each valu
 
 <img src="docs/screenshots/pet-tooltip.png" alt="Your own pet's tooltip: loyalty Submissive (3 of 6), happiness Happy (loyalty rising), training points 12 free of 20 (30 at Dependable)">
 
-Hovering your own pet shows its loyalty, happiness and training points, and what the next loyalty step is worth.
+Hovering your own pet shows its loyalty, happiness and training points, and what the next loyalty step is worth (newer versions add its attack speed, diet and the skills it can learn).
 
 <img src="docs/screenshots/window-upgrades.png" alt="The BeastScout window showing the best upgrades for a pet, grouped by skill, with Go buttons">
 
@@ -61,7 +69,7 @@ Type `/beastscout` or click the minimap button (paw icon; drag it to move, right
 - quick buttons for **Fastest**, **Tank**, **Upgrades for my pet** (beasts at your level that would teach your current pet something new) and **This zone** (beasts in your zone that would teach any of your pets something new)
 - results with a **Go** button that sets a map waypoint; hover a row to see it in full
 - **My pets** (each pet you've had out, with its skills, and Remove), **Pet stats** and **Export** buttons
-- **Settings** (also `/beastscout settings`, or right-click the minimap button): every on/off in one window, with switches for the minimap button, sharing, the rare beast alert, zone listings and each line BeastScout adds to tooltips (attack speed, skills, upgrades, family skills, diet, food in your bags, your pet's tooltip and food items). Your **Wishlist** and **Hidden skills** open from there too. It's also listed under AddOns in the game's options.
+- **Settings** (also `/beastscout settings`, or right-click the minimap button): every on/off in one window, with switches for the minimap button, sharing, the rare beast alert, zone listings and each line BeastScout adds to tooltips (attack speed, skills, upgrades, family skills, diet, food in your bags, each part of your own pet's tooltip, and food items). Your **Wishlist** and **Hidden skills** open from there too. It's also listed under AddOns in the game's options.
 
 It opens on your pet's upgrades when a pet is out, otherwise on the fastest beasts. If you use Daylight UI, the window takes its look: its window shell, fonts, buttons and colours. With EllesmereUI or ElvUI, the windows are skinned through their skinning APIs (EllesmereUI's can be turned off per addon in its options). This is new, so tell us if something looks off.
 

@@ -289,7 +289,7 @@ units.mouseover = { name = "Prowler", family = "Wolf", level = 9, guid = "Creatu
 resetTooltip("mouseover")
 hooked(tooltip)
 text = tooltipText()
-check("upgrade line for Bite 2 only", text:find("Upgrade for Shal'ma: Bite 2 (has 1, 4 TP)|r", 1, true)
+check("upgrade line for Bite 2 only", text:find("Upgrade for Shal'ma: Bite 2 (has 1, 3 TP)|r", 1, true)
     and not text:find("Faster Attack 3 (", 1, true), text)
 check("upgrade line not learned as Beast Lore", BeastScoutDB.npcs[118] == nil or BeastScoutDB.npcs[118].teaches == nil)
 
@@ -344,7 +344,7 @@ check("pet tooltip: loyalty", text:find("Loyalty | Unruly (2 of 6)", 1, true), t
 check("no next step when the numbers do not fit", not text:find(" at Submissive", 1, true), text)
 check("pet tooltip: happiness and trend", text:find("Happiness | Happy (loyalty rising)", 1, true), text)
 check("pet tooltip: training points", text:find("Training points | 1 free of 22", 1, true), text)
-check("pet tooltip: no wild-beast lines", not text:find("Attack speed", 1, true), text)
+check("pet tooltip: no wild-beast lines", not text:find("Teaches", 1, true) and not text:find("Family: ", 1, true), text)
 
 -- Newer clients may hand back tables instead.
 GetPetLoyalty, GetPetHappiness, GetPetTrainingPoints = nil, nil, nil
@@ -736,7 +736,7 @@ do
     SlashCmdList.BEASTSCOUT("settings")
     local sf = _G.BeastScoutSettingsFrame
     check("/beastscout settings opens the settings window", sf and sf._shown)
-    check("settings: every setting has a row", sf and #sf.rows == 13, sf and #sf.rows)
+    check("settings: every setting has a row", sf and #sf.rows == 17, sf and #sf.rows)
     local before = prairieWolf()
     check("tooltip: speed and family shown by default", before:find("Attack speed", 1, true) and before:find("Family: ", 1, true), before)
     local speedRow = settingRow("Attack speed")
@@ -820,7 +820,7 @@ do
     end
     ns.ResetSettings()
     ns.ToggleSettings()
-    check("Daylight UI: settings use its switches, set from the settings", #switches == 13 and switches[1].on == true
+    check("Daylight UI: settings use its switches, set from the settings", #switches == 17 and switches[1].on == true
         and used.Skin == 3, #switches)
     switches[1]._scripts.OnClick(switches[1])
     check("Daylight UI: flipping a switch", switches[1].on == false and BeastScoutDB.minimap.hide == true)
@@ -943,7 +943,7 @@ units.mouseover = { name = "Windsong Crawler", family = "Crab", level = 8, guid 
 resetTooltip("mouseover")
 hooked(tooltip)
 text = tooltipText()
-check("tooltip: learnable rank shows its cost", text:find("Upgrade for River: Claw 2 (has 1, 4 TP)", 1, true), text)
+check("tooltip: learnable rank shows its cost", text:find("Upgrade for River: Claw 2 (has 1, 3 TP)", 1, true), text)
 
 -- Upgrades search: best learnable rank of each skill only.
 units.player = { level = 12 }
@@ -952,7 +952,7 @@ local all = {}
 for _, row in ipairs(r.rows or {}) do all[#all + 1] = row.text end
 all = table.concat(all, "\n")
 check("upgrades: title names the pet level", r.title and r.title:find("(pet level 8)", 1, true), r.title or r.error)
-check("upgrades: Claw 2 offered", all:find("Claw 2 (has 1, 4 TP)", 1, true), all)
+check("upgrades: Claw 2 offered", all:find("Claw 2 (has 1, 3 TP)", 1, true), all)
 local soon
 for _, row in ipairs(r.rows) do
     if row.text:find("Claw 3 (at pet level 16)", 1, true) then soon = row end
@@ -971,7 +971,7 @@ local zoneText = {}
 for _, row in ipairs(zoneRes.rows or {}) do zoneText[#zoneText + 1] = row.text end
 zoneText = table.concat(zoneText, "\n")
 check("zone: title names the zone", zoneRes.title and zoneRes.title:find("upgrades for your pets in Dun Morogh", 1, true), zoneRes.title or zoneRes.error)
-check("zone: rows name the upgrade and the pet", zoneText:find(": Claw 2 (has 1, 4 TP) for River", 1, true), zoneText)
+check("zone: rows name the upgrade and the pet", zoneText:find(": Claw 2 (has 1, 3 TP) for River", 1, true), zoneText)
 check("zone: a weaker rank than one nearby isn't listed", zoneText:find("Bite 2", 1, true) and not zoneText:find("Bite 1", 1, true), zoneText)
 local onlyHere = true
 for _, row in ipairs(zoneRes.rows or {}) do
@@ -1001,7 +1001,7 @@ BeastScoutDB.pets = { ["Grizzly|Bear"] = { name = "Grizzly", family = "Bear", le
 local grouped = {}
 for _, row in ipairs(ns.Search("zone", 50).rows or {}) do grouped[#grouped + 1] = row.text end
 grouped = table.concat(grouped, " | ")
-check("zone: one upgrade for two pets listed once", grouped:find("Claw 2 (has 1, 4 TP) for River, Grizzly", 1, true), grouped)
+check("zone: one upgrade for two pets listed once", grouped:find("Claw 2 (has 1, 3 TP) for River, Grizzly", 1, true), grouped)
 BeastScoutDB.pets, time = savePets, nil
 
 local savedLast, savedAlert = BeastScoutDB.lastZoneAlert, BeastScoutDB.zoneAlert
@@ -1094,6 +1094,92 @@ local tr = BeastScoutDB.trainer and BeastScoutDB.trainer.skills
 check("trainer read: Bite 2 at pet level 8", tr and tr.Bite and tr.Bite[2] and tr.Bite[2].level == 8)
 check("trainer read: Claw 2 at pet level 8", tr and tr.Claw and tr.Claw[2] and tr.Claw[2].level == 8)
 check("trainer rank", ns.TrainerRank("Bite") == 2 and ns.TrainerRank("Cower") == 0)
+
+-- Your own pet's tooltip: speed, diet, and what it can learn at its level.
+do
+    local save = { units.pet, units.mouseover, units.player, petSpells, UnitIsUnit, C_PetInfo, BeastScoutDB.tooltipHide,
+        BeastScoutDB.trainer, BeastScoutDB.ignore }
+    local GREEN, DIM = "|cff40ff40", "|cff9d9d9d"
+    units.player = { level = 12 }
+    units.pet = { name = "River", family = "Bear", level = 10, speed = 1.6, guid = "Pet-0-1-2-3-165189-RIVER" }
+    units.mouseover = units.pet
+    petSpells = { { "Claw", "Rank 1" }, { "Faster Attack II", "" }, { "Growl", "Rank 1" } }
+    UnitIsUnit = function(a, b) return units[a] ~= nil and units[a] == units[b] end
+    C_PetInfo = { GetPetFoodTypes = function() return { "Meat", "Fish" } end }
+    local points = { 10, 0 }
+    GetPetTrainingPoints = function() return points[1], points[2] end
+    local function hover()
+        now = now + 61 -- past the kept list of tameable ranks
+        resetTooltip("mouseover")
+        hooked(tooltip)
+        return tooltipText()
+    end
+    ns.ReadBeastTraining()
+    local t = hover()
+    check("my pet: base attack speed", t:find("Attack speed | 1.6\n", 1, true), t)
+    check("my pet: what it eats", t:find("Eats | Fish, Meat", 1, true), t)
+    -- Bite 2 is new (4), Claw 2 refunds Claw 1 (4 - 1), Growl 2 is free; Great Stamina 2 needs level 12.
+    check("my pet: what it can train", t:find(GREEN .. "Can train: Bite 2 (4 TP), Claw 2 (3 TP), Great Stamina 1 (5 TP), "
+        .. "Growl 2 (free), Natural Armor 1 (1 TP)|r", 1, true), t)
+    check("my pet: skills to tame for, not ones it can train", t:find("Could learn from a tame: Cower 1 (8 TP)", 1, true)
+        and not t:match("from a tame:[^\n]*Bite"), t)
+    points = { 10, 7 } -- 3 free
+    t = hover()
+    check("my pet: too few points", t:find("Can train: Claw 2 (3 TP), Growl 2 (free), Natural Armor 1", 1, true)
+        and t:find(DIM .. "Not enough training points: Bite 2 (4 TP), Great Stamina 1 (5 TP)|r", 1, true), t)
+    units.pet.speed = 1.39 -- a haste buff
+    check("my pet: buffed speed", hover():find("Attack speed | 1.6 (1.39 now)", 1, true), tooltipText())
+    units.pet.level = 7
+    t = hover()
+    check("my pet: nothing above its level", not t:find("Bite 2", 1, true) and not t:find("Claw 2", 1, true)
+        and t:find("Great Stamina 1", 1, true), t)
+    units.pet.level = 10
+    BeastScoutDB.ignore = { [ns.PetKey("River", "Bear")] = { Bite = true, Cower = true } }
+    t = hover()
+    check("my pet: hidden skills stay hidden", not t:find("Bite", 1, true) and not t:find("Cower", 1, true), t)
+    BeastScoutDB.ignore = nil
+    -- Beast Training was last open with River out: what it said about Great
+    -- Stamina isn't true for another bear, but Bite and Claw ranks are yours.
+    units.pet.name = "Grizzly"
+    t = hover()
+    check("another pet: trainer-only skills left out", t:find("Claw 2 (3 TP)", 1, true)
+        and not t:find("Great Stamina", 1, true) and not t:find("Growl", 1, true), t)
+    units.pet.name = "River"
+    petSpells = {}
+    t = hover()
+    check("my pet: an unread spellbook suggests nothing", not t:find("Can train", 1, true) and not t:find("from a tame", 1, true), t)
+    petSpells = { { "Claw", "Rank 1" } }
+    local known = BeastScoutDB.trainer
+    BeastScoutDB.trainer = nil
+    check("my pet: asks to open Beast Training", hover():find("Open Beast Training once", 1, true), tooltipText())
+    BeastScoutDB.trainer = known
+    -- Every part has its own switch.
+    local parts = { petSpeed = "Attack speed", petDiet = "Eats", pet = "Training points", petTrain = "Can train",
+        petTame = "Could learn from a tame" }
+    units.pet.level = 10
+    for key, label in pairs(parts) do
+        local on
+        for _, s in ipairs(ns.SETTINGS) do if s.key == key then on = s end end
+        BeastScoutDB.tooltipHide = nil
+        local shown = hover():find(label, 1, true)
+        on.set(false)
+        local hidden, others = hover(), true
+        for other, l in pairs(parts) do if other ~= key and not hidden:find(l, 1, true) then others = false end end
+        check("my pet: " .. key .. " can be turned off by itself", shown and not hidden:find(label, 1, true) and others, hidden)
+    end
+    BeastScoutDB.tooltipHide = { pet = true, petSpeed = true, petDiet = true, petTrain = true, petTame = true }
+    check("my pet: all off leaves the tooltip alone", #tooltip.lines > 0 and not hover():find("BeastScout", 1, true), tooltipText())
+    -- The old single switch carries over, once.
+    BeastScoutDB.tooltipHide, BeastScoutDB.petTooltipSplit = { pet = true }, nil
+    ns.SplitPetSetting()
+    check("the old pet switch hides the new parts too", not ns.TooltipShows("petTrain") and not ns.TooltipShows("petSpeed"))
+    BeastScoutDB.tooltipHide = { pet = true }
+    ns.SplitPetSetting()
+    check("the old switch carries over only once", ns.TooltipShows("petTrain"))
+    GetPetTrainingPoints, BeastScoutDB.petTooltipSplit = nil, nil
+    units.pet, units.mouseover, units.player, petSpells, UnitIsUnit, C_PetInfo, BeastScoutDB.tooltipHide,
+        BeastScoutDB.trainer, BeastScoutDB.ignore = table.unpack(save, 1, 9)
+end
 
 -- Not when talking to a real class trainer.
 units.npc = { name = "Regnus Thundergranite" }

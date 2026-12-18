@@ -763,6 +763,9 @@ end
 -- GetTrainerServiceCost(i) returns the training point cost (matched the
 -- window for all 8 of River's entries in game). For a rank the pet out
 -- already knows ("used") it returns 0, so those keep the cost seen before.
+-- The cost is what that pet would pay: a rank refunds the one before it.
+-- BeastScoutDB.trainer.pet is that pet's key (ns.PetKey), since the states and
+-- costs are only true for it.
 
 function ns.ReadBeastTraining()
     if not (GetNumTrainerServices and GetTrainerServiceInfo) then return end
@@ -808,7 +811,9 @@ function ns.ReadBeastTraining()
             skills[name][rank] = { state = state, level = level, cost = cost }
         end
     end
-    BeastScoutDB.trainer = { skills = skills, at = time and time() or 0 }
+    local petName = UnitExists("pet") and UnitName("pet")
+    BeastScoutDB.trainer = { skills = skills, at = time and time() or 0,
+        pet = petName and not IsSecret(petName) and ns.PetKey(petName, ns.FamilyOf("pet")) or nil }
     Debug("read Beast Training:", n, "entries")
 end
 

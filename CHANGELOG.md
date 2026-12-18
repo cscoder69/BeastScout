@@ -1,5 +1,11 @@
 # BeastScout changelog
 
+## Unreleased
+
+- New on your own pet's tooltip, as a player asked: its attack speed (and its speed right now when a buff or a slow changes it), what it eats (green: you carry food for it), the skills it can train at its level with its free training points, the ones it needs more points for, and better ranks it could learn from a tame. Open Beast Training once so BeastScout knows what you can teach.
+- Each part of your pet's tooltip has its own switch in the settings (/bs settings). If you had turned your pet's tooltip off, the new parts stay off too.
+- Fixed: upgrades showed a skill's full training point cost even when your pet knew a lower rank. A new rank refunds the old one, so Claw 2 shows 3 points, not 4, for a pet with Claw 1.
+
 ## 0.14.15
 
 - New from players' tames: Bhag'thera (Dash 2, and a 2.0 speed: the Handbook has Faster Attack 3 and 1.5), Tainted Hyjal Bear (Swipe 4), Matriarch Bristlefur (Claw 2, Slower Attack 2: a 2.5 bear), Vale Screecher (Dive 2, Lightning Breath 4), Sand Crawler in Westfall (Pinch 1), Sri'skulk (Bite 2, Web 1), Encrusted Surf Crawler (Claw 2) and Rabid Blisterpaw (Dash 2). Gray Forest Wolf (Bite 1, Faster Attack 1: a 1.7 wolf), known only by its spawn points until now, is confirmed by tames, and Fire Roc (Dive 2) is back. From Beast Lore: Mottled Boar (Charge 1) and Vuldren Alpha (Bite 2, Trickster's Dance 1).

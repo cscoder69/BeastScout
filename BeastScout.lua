@@ -179,7 +179,7 @@ local function OnTooltipUnit(tooltip)
     local _, unit = tooltip:GetUnit()
     if not unit or ns.IsSecret(unit) then return end
     if UnitIsUnit and UnitExists("pet") and UnitIsUnit(unit, "pet") then
-        if ns.TooltipShows("pet") then ns.AddPetLines(tooltip) end
+        ns.AddPetLines(tooltip)
         return
     end
     ns.Observe(unit)
@@ -312,6 +312,7 @@ f:SetScript("OnEvent", function(self, event, ...)
         if ... ~= ADDON then return end
         BeastScoutDB = BeastScoutDB or {}
         BeastScoutDB.npcs = BeastScoutDB.npcs or {}
+        ns.SplitPetSetting()
 
         -- Hunters only, unless BeastScoutDB.anyClass is set (no command or
         -- setting; /run BeastScoutDB.anyClass=true). Then other classes get

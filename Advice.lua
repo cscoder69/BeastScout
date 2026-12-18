@@ -48,14 +48,21 @@ function ns.TrainerRank(ability)
     return best
 end
 
--- Pet level a rank needs and its training point cost: Beast Training's own
--- numbers when it's been read, else Hunter's Handbook's (nil when unknown).
-local function RankNeeds(ability, rank)
+-- Pet level a rank needs and its training point cost for a pet that knows
+-- rank `has` (nil when unknown). A new rank refunds the old one's points, so
+-- Claw 2 (4 points) costs a pet with Claw 1 (1 point) just 3. Beast Training
+-- shows that difference for the pet that was out when it was read, so its
+-- number is only used when the Handbook has no full costs to work it out from.
+local function RankNeeds(ability, rank, has)
     local seen = TrainerRanks(ability)
     seen = seen and seen[rank]
     local training = ns.TRAINING and ns.TRAINING[ability]
-    local r = training and training.ranks[rank]
-    return (seen and seen.level) or (r and r[1]), (seen and seen.cost) or (r and r[2])
+    local ranks = training and training.ranks or {}
+    local full = ranks[rank] and ranks[rank][2]
+    local refund = 0
+    if has and has > 0 then refund = ranks[has] and ranks[has][2] end
+    return (seen and seen.level) or (ranks[rank] and ranks[rank][1]),
+        full and refund and math.max(0, full - refund) or (seen and seen.cost)
 end
 
 -- What your current pet knows, read from its spellbook: { [ability] = rank }.
@@ -84,7 +91,7 @@ function ns.UpgradeOptions(teaches, pet)
         local ability, rank = t[1], t[2]
         local has = pet.known[ability] or 0
         if not NEVER[ability] and rank > has and CanLearn(pet.family, ability) and not ns.Ignored(pet, ability) then
-            local needs, cost = RankNeeds(ability, rank)
+            local needs, cost = RankNeeds(ability, rank, has)
             out[#out + 1] = { ability = ability, rank = rank, has = has, cost = cost, needs = needs,
                 learnable = not needs or not pet.level or pet.level >= needs,
                 trainable = (TrainerRanks(ability) or {})[rank] ~= nil } -- listed in Beast Training
@@ -1631,10 +1638,184 @@ local function TrainingPoints()
     if total then return total - spent, total end
 end
 
+-- What Beast Training can teach this pet at its level, for its free points
+-- (nil: unknown, so nothing is called too expensive). Returns the skills it
+-- can afford, each at the best such rank, and those it can't yet, at the
+-- cheapest rank: { { ability, rank, cost } }, by name.
+function ns.TrainOptions(pet, free)
+    local trainer, tameSkill = BeastScoutDB.trainer or {}, {}
+    for _, ability in ipairs(ns.TAME_ABILITIES) do tameSkill[ability] = true end
+    local now, later = {}, {}
+    for ability, ranks in pairs(trainer.skills or {}) do
+        local has, fits = pet.known[ability] or 0, nil
+        if tameSkill[ability] then
+            fits = not NEVER[ability] and CanLearn(pet.family, ability)
+        else
+            -- Growl, Great Stamina, Natural Armor, resistances: any pet can
+            -- learn them, but only Beast Training says which ranks it has, so
+            -- only for the pet that was out when it was last open.
+            fits = trainer.pet ~= nil and trainer.pet == ns.PetKey(pet.name, pet.family)
+            for rank, seen in pairs(ranks) do
+                if seen.state == "used" then has = math.max(has, rank) end
+            end
+        end
+        if fits and not ns.Ignored(pet, ability) then
+            local best, cheapest
+            for rank, seen in pairs(ranks) do
+                local needs, cost = seen.level, seen.cost
+                if tameSkill[ability] then needs, cost = RankNeeds(ability, rank, has) end
+                if rank > has and (not needs or not pet.level or pet.level >= needs) then
+                    local o = { ability = ability, rank = rank, cost = cost }
+                    if not free or not cost or cost <= free then
+                        if not best or rank > best.rank then best = o end
+                    elseif not cheapest or cost < cheapest.cost then
+                        cheapest = o
+                    end
+                end
+            end
+            if best then now[#now + 1] = best elseif cheapest then later[#later + 1] = cheapest end
+        end
+    end
+    local function ByName(a, b) return a.ability < b.ability end
+    table.sort(now, ByName)
+    table.sort(later, ByName)
+    return now, later
+end
+
+-- The best rank of each skill that beasts up to your level teach and a pet of
+-- this level can learn: { [ability] = rank }. It looks through every beast, so
+-- the answer is kept a while: tooltips rebuild several times a second.
+local tameable = {}
+local function TameableRanks(playerLevel, petLevel)
+    local key, now = playerLevel .. "|" .. petLevel, GetTime()
+    if tameable.key == key and now - tameable.at < 60 then return tameable.ranks end
+    local ranks = {}
+    for npcId in pairs(AllIds()) do
+        local low = LevelRange(npcId)
+        if low > 0 and low <= playerLevel then
+            for _, t in ipairs(ns.Lookup(npcId, ns.TeachesOf) or {}) do
+                local needs = RankNeeds(t[1], t[2])
+                if not NEVER[t[1]] and t[2] > (ranks[t[1]] or 0) and (not needs or needs <= petLevel) then
+                    ranks[t[1]] = t[2]
+                end
+            end
+        end
+    end
+    tameable = { key = key, at = now, ranks = ranks }
+    return ranks
+end
+
+-- What this pet could learn at its level once you tame a beast for it: only
+-- ranks better than it knows and than Beast Training already offers it.
+function ns.TameOptions(pet)
+    local out = {}
+    for ability, rank in pairs(TameableRanks(UnitLevel("player") or 0, pet.level or 0)) do
+        local o = ns.UpgradeOptions({ { ability, rank } }, pet)[1]
+        local trainable = false
+        for r in pairs(TrainerRanks(ability) or {}) do
+            local needs = RankNeeds(ability, r)
+            if r >= rank and (not needs or needs <= (pet.level or 0)) then trainable = true end
+        end
+        if o and o.learnable and not trainable then out[#out + 1] = o end
+    end
+    table.sort(out, function(a, b) return a.ability < b.ability end)
+    return out
+end
+
+-- "Bite 4 (10 TP), Growl 3 (free)"
+local function SkillList(options)
+    local parts = {}
+    for i, o in ipairs(options) do
+        parts[i] = o.ability .. " " .. o.rank
+            .. (o.cost and (o.cost == 0 and " (free)" or " (" .. o.cost .. " TP)") or "")
+    end
+    return table.concat(parts, ", ")
+end
+
+-- The pet's attack speed from its Faster or Slower Attack, and what it swings
+-- at right now when a buff or a slow changes that.
+local function AddPetSpeed(tooltip, pet)
+    local known = {}
+    for ability, rank in pairs(pet and pet.known or {}) do known[#known + 1] = { ability, rank } end
+    local base = ns.TameSpeed(known)
+    local live = UnitAttackSpeed and UnitAttackSpeed("pet")
+    if ns.IsSecret(live) or type(live) ~= "number" or live <= 0 then live = nil end
+    local text
+    if base then
+        text = string.format("%.1f", base)
+        if live and math.abs(live - base) >= 0.05 then text = text .. string.format(" (%.2f now)", live) end
+    elseif live then
+        text = string.format("%.2f now", live)
+    end
+    if text then tooltip:AddDoubleLine("Attack speed", text, 1, 1, 1, 1, 1, 1) end
+end
+
+-- What it eats, with the kinds you carry food for in green.
+local function AddPetDiet(tooltip, family)
+    local kinds = ns.PetFoodTypes()
+    local info = ns.FAMILIES[family or ""]
+    if #kinds == 0 and info then
+        for kind in info.diet:gmatch("[^,]+") do kinds[#kinds + 1] = kind:match("^%s*(.-)%s*$") end
+    end
+    if #kinds == 0 then return end
+    local ok, have = pcall(ns.DietFood, family, kinds)
+    for i, kind in ipairs(kinds) do
+        if ok and have[kind] then kinds[i] = ns.UPGRADE_COLOR .. kind .. "|r" end
+    end
+    tooltip:AddDoubleLine("Eats", table.concat(kinds, ", "), 1, 1, 1, 1, 1, 1)
+end
+
+local function AddPetTraining(tooltip, pet)
+    if not BeastScoutDB.trainer then
+        tooltip:AddLine(GREY .. "Open Beast Training once to see here what it can train.|r", nil, nil, nil, true)
+        return
+    end
+    local now, later = ns.TrainOptions(pet, (TrainingPoints()))
+    if #now > 0 then
+        tooltip:AddLine(ns.UPGRADE_COLOR .. "Can train: " .. SkillList(now) .. "|r", nil, nil, nil, true)
+    end
+    if #later > 0 then
+        tooltip:AddLine(GREY .. "Not enough training points: " .. SkillList(later) .. "|r", nil, nil, nil, true)
+    end
+end
+
+local function AddPetTames(tooltip, pet)
+    local options = ns.TameOptions(pet)
+    if #options > 0 then
+        tooltip:AddLine("Could learn from a tame: " .. SkillList(options), 1, 1, 1, true)
+    end
+end
+
+local AddPetStatus
+
+-- Your own pet's tooltip: each part can be turned off in the settings. One
+-- part failing doesn't take the others with it.
 function ns.AddPetLines(tooltip)
+    local Shows = ns.TooltipShows
+    if not (Shows("pet") or Shows("petSpeed") or Shows("petDiet") or Shows("petTrain") or Shows("petTame")) then return end
     local family = ns.FamilyOf("pet")
     tooltip:AddLine(HEADER .. " your pet" .. (family and (" (" .. family .. ")") or ""))
+    local ok, pet = ReadPet()
+    if not ok then pet = nil end
+    local function Part(key, add, ...)
+        if not Shows(key) then return end
+        local fine, err = pcall(add, tooltip, ...)
+        if not fine then ns.Debug("pet tooltip, " .. key .. ":", err) end
+    end
+    Part("petSpeed", AddPetSpeed, pet)
+    Part("petDiet", AddPetDiet, family)
+    Part("pet", AddPetStatus)
+    -- An empty spellbook is one that hasn't loaded yet (every pet has some
+    -- skill), and would make every skill look new.
+    if pet and pet.name and family and #(ns.PetSpellbook()) > 0 then
+        Part("petTrain", AddPetTraining, pet)
+        Part("petTame", AddPetTames, pet)
+    end
+    tooltip:Show()
+end
 
+-- Loyalty, happiness and training points.
+function AddPetStatus(tooltip)
     local loyalty, loyaltyLevel = Loyalty()
     local loyaltyText = loyalty and (loyalty .. (loyaltyLevel and (" (" .. loyaltyLevel .. " of 6)") or ""))
     tooltip:AddDoubleLine("Loyalty", loyaltyText or GREY .. "unknown|r", 1, 1, 1, 1, 1, 1)
@@ -1657,5 +1838,4 @@ function ns.AddPetLines(tooltip)
         end
         tooltip:AddDoubleLine("Training points", available .. " free of " .. total .. next, 1, 1, 1, 1, 1, 1)
     end
-    tooltip:Show()
 end

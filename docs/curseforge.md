@@ -20,6 +20,8 @@ Every value says where it came from: *(you, tamed)*, *(players, tamed x3)* or *(
 
 Hover your own pet for its **loyalty** (with its level), **happiness** and whether loyalty is rising, and **training points**, including what the next loyalty step is worth.
 
+It also shows your pet's **attack speed**, **what it eats** (green: you carry food for it), **what it can train** now with its free points, and **what it could learn from a tame** at its level. Each part can be turned off in the settings.
+
 ## The BeastScout window
 
 ![BeastScout window](https://raw.githubusercontent.com/trevercomb/BeastScout/main/docs/screenshots/window-upgrades.png)

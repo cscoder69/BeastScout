@@ -21,8 +21,17 @@ local function SetTooltipShows(key, on)
     if not next(BeastScoutDB.tooltipHide) then BeastScoutDB.tooltipHide = nil end
 end
 
+-- Up to 0.14.15 "pet" hid everything on your own pet's tooltip. Whoever hid
+-- it keeps it hidden, parts added since included. Runs once.
+function ns.SplitPetSetting()
+    if BeastScoutDB.petTooltipSplit then return end
+    BeastScoutDB.petTooltipSplit = true
+    if ns.TooltipShows("pet") then return end
+    for _, key in ipairs({ "petSpeed", "petDiet", "petTrain", "petTame" }) do SetTooltipShows(key, false) end
+end
+
 local function TooltipSetting(key, label, tip)
-    return { label = label, tip = tip,
+    return { key = key, label = label, tip = tip,
         get = function() return ns.TooltipShows(key) end,
         set = function(on) SetTooltipShows(key, on) end }
 end
@@ -54,9 +63,15 @@ ns.SETTINGS = {
     TooltipSetting("diet", "Diet", "What its family eats, with the kinds you carry food for in green."),
     TooltipSetting("food", "Food in your bags", "The food in your bags it would eat."),
 
-    { heading = "Other tooltips" },
+    { heading = "Your own pet's tooltip" },
+    TooltipSetting("petSpeed", "Your pet's attack speed", "From its Faster or Slower Attack, and its speed right now when a buff or a slow changes it."),
+    TooltipSetting("petDiet", "What your pet eats", "With the kinds you carry food for in green."),
+    TooltipSetting("pet", "Loyalty, happiness and training points", "And what the next loyalty step is worth."),
+    TooltipSetting("petTrain", "Skills it can train now", "What Beast Training can teach it at its level, and what it needs more training points for."),
+    TooltipSetting("petTame", "Skills it could learn from a tame", "Better ranks for its level that you'd have to tame a beast for first."),
+
+    { heading = "Item tooltips" },
     TooltipSetting("itemFood", "Whether your pet eats an item", "On food in your bags, while your pet is out."),
-    TooltipSetting("pet", "Your pet's loyalty, happiness and training points", "On your own pet's tooltip."),
 }
 
 -- Lists of things you've set, opened in the BeastScout window.
