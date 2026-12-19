@@ -2,12 +2,15 @@
 -- Only beasts at least two players agreed on. Kept until that player reports again.
 -- author: p-84ab5e35f143
     [1125] = { name="Crag Boar", family="Boar", levelMin=5, levelMax=6, teaches={ {"Charge", 1} }, teachesSource="lore", spots={ {"Dun Morogh", 34.65, 58.19} }, zones={ "Dun Morogh" } },
+    [1126] = { name="Large Crag Boar", family="Boar", levelMin=6, levelMax=7, teaches={ {"Charge", 1} }, teachesSource="lore", spots={ {"Dun Morogh", 38.67, 46.92} }, zones={ "Dun Morogh" } },
     [2356] = { name="Elder Gray Bear", family="Bear", levelMin=25, levelMax=26, speed=2, speedSource="tame", teaches={ {"Swipe", 2} }, teachesSource="tame", spots={ {"Hillsbrad Foothills", 65.22, 51.32} }, zones={ "Hillsbrad Foothills" } },
     [2385] = { name="Feral Mountain Lion", family="Cat", levelMin=27, levelMax=28, speed=1.2, speedSource="tame", teaches={ {"Cower", 3}, {"Faster Attack", 6} }, teachesSource="tame", spots={ {"Hillsbrad Foothills", 60.03, 52.06} }, zones={ "Hillsbrad Foothills" } },
     [2408] = { name="Snapjaw", family="Turtle", levelMin=30, levelMax=30, speed=2, speedSource="tame", teaches={ {"Bite", 4}, {"Shell Shield", 1} }, teachesSource="tame", spots={ {"Alterac Mountains", 29.97, 39.75} }, zones={ "Alterac Mountains" } },
-    [5268] = { name="Ironfur Bear", family="Bear", levelMin=41, levelMax=42, speed=2, speedSource="tame", teaches={ {"Claw", 6}, {"Swipe", 3} }, teachesSource="tame", spots={ {"Feralas", 79.67, 37.84} }, zones={ "Feralas" } },
-    [5286] = { name="Longtooth Runner", family="Wolf", levelMin=40, levelMax=41, speed=2, speedSource="tame", teaches={ {"Bite", 6}, {"Dash", 2}, {"Furious Howl", 3} }, teachesSource="tame", spots={ {"Feralas", 84.59, 46.01} }, zones={ "Feralas" } },
+    [4249] = { name="Pesterhide Snarler", family="Hyena", levelMin=29, levelMax=29, teaches={ {"Tendon Rip", 2} }, teachesSource="lore", spots={ {"Thousand Needles", 10.9, 22.93} }, zones={ "Thousand Needles" } },
+    [5268] = { name="Ironfur Bear", family="Bear", levelMin=41, levelMax=42, speed=2, speedSource="tame", teaches={ {"Claw", 6}, {"Swipe", 3} }, teachesSource="tame", spots={ {"Feralas", 70.87, 43.12} }, zones={ "Feralas" } },
+    [5286] = { name="Longtooth Runner", family="Wolf", levelMin=40, levelMax=41, speed=2, speedSource="tame", teaches={ {"Bite", 6}, {"Dash", 2}, {"Furious Howl", 3} }, teachesSource="tame", spots={ {"Feralas", 28.57, 49.23} }, zones={ "Feralas" } },
     [255901] = { name="Sand Crawler", family="Crab", levelMin=36, levelMax=37, teaches={ {"Pinch", 3} }, teachesSource="lore", spots={ {"Riverglades", 71.75, 67.55} }, zones={ "Riverglades" } },
+    [256807] = { name="Shore Crawler", family="Crab", levelMin=39, levelMax=40, teaches={ {"Pinch", 4} }, teachesSource="lore", spots={ {"Riverglades", 88.41, 40.03} }, zones={ "Riverglades" } },
     [259054] = { name="Wildplains Patriarch", family="Cat", levelMin=39, levelMax=39, speed=1.3, speedSource="tame", teaches={ {"Cower", 4}, {"Faster Attack", 5} }, teachesSource="tame", spots={ {"Riverglades", 57.31, 58.12} }, zones={ "Riverglades" } },
     [263315] = { name="Ombassa", family="Cat", levelMin=41, levelMax=41, speed=1.6, speedSource="tame", teaches={ {"Dash", 2}, {"Faster Attack", 2} }, teachesSource="tame", spots={ {"Riverglades", 59.88, 53.66} }, zones={ "Riverglades" } },
     [263343] = { name="Low Plains Buzzard", family="Carrion Bird", levelMin=38, levelMax=38, speed=2, speedSource="tame", teaches={ {"Claw", 5} }, teachesSource="tame", spots={ {"Riverglades", 67.97, 47.97} }, zones={ "Riverglades" } },

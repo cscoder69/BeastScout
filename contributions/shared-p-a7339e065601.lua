@@ -13,3 +13,4 @@
     [2089] = { name="Giant Wetlands Crocolisk", family="Crocolisk", levelMin=25, levelMax=26, speed=2, speedSource="tame", teaches={ {"Bite", 4} }, teachesSource="tame", spots={ {"Wetlands", 17.54, 59.21} }, zones={ "Wetlands" } },
     [2406] = { name="Mountain Lion", family="Cat", levelMin=32, levelMax=33, speed=1.4, speedSource="tame", teaches={ {"Faster Attack", 4}, {"Prowl", 1} }, teachesSource="tame", spots={ {"Alterac Mountains", 79.97, 46.84} }, zones={ "Alterac Mountains" } },
     [4699] = { name="Scorpashi Venomlash", family="Scorpid", levelMin=38, levelMax=39, speed=2, speedSource="tame", teaches={ {"Scorpid Poison", 2} }, teachesSource="tame", spots={ {"Desolace", 61.36, 76.56} }, zones={ "Desolace" } },
+    [5422] = { name="Scorpid Hunter", family="Scorpid", levelMin=40, levelMax=41, speed=2, speedSource="tame", teaches={ {"Claw", 6}, {"Scorpid Poison", 3} }, teachesSource="tame", spots={ {"Tanaris", 48.08, 26.87} }, zones={ "Tanaris" } },

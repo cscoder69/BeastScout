@@ -1,7 +1,6 @@
 -- Shared in game by another BeastScout player, synced by tools/sync_local.py.
 -- Only beasts at least two players agreed on. Kept until that player reports again.
 -- author: p-b959a60bdfbf
-    [1553] = { name="Greater Duskbat", family="Bat", levelMin=6, levelMax=7, speed=2, speedSource="tame", teaches={ {"Cower", 1} }, teachesSource="tame", spots={ {"Tirisfal Glades", 66.47, 54.25} }, zones={ "Tirisfal Glades" } }, -- passed on
     [3809] = { name="Ashenvale Bear", family="Bear", levelMin=21, levelMax=22, speed=2, speedSource="tame", teaches={ {"Claw", 3} }, teachesSource="tame", spots={ {"Ashenvale", 44.16, 52.97} }, zones={ "Ashenvale" } },
     [3810] = { name="Elder Ashenvale Bear", family="Bear", levelMin=25, levelMax=26, speed=2, speedSource="tame", teaches={ {"Claw", 4} }, teachesSource="tame", spots={ {"Ashenvale", 63.55, 69.95} }, zones={ "Ashenvale" } },
     [3819] = { name="Wildthorn Stalker", family="Spider", levelMin=20, levelMax=21, speed=2, speedSource="tame", teaches={ {"Web", 1} }, teachesSource="tame", spots={ {"Ashenvale", 32.92, 50.93} }, zones={ "Ashenvale" } },

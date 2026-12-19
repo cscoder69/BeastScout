@@ -6,4 +6,5 @@
     [5274] = { name="Ironfur Patriarch", family="Bear", levelMin=48, levelMax=49, speed=2, speedSource="tame", teaches={ {"Claw", 7} }, teachesSource="tame", spots={ {"Feralas", 49.09, 35.61} }, zones={ "Feralas" } },
     [5287] = { name="Longtooth Howler", family="Wolf", levelMin=43, levelMax=44, speed=2, speedSource="tame", teaches={ {"Furious Howl", 2} }, teachesSource="tame", spots={ {"Feralas", 52.47, 46.29} }, zones={ "Feralas" } },
     [5308] = { name="Rogue Vale Screecher", family="Wind Serpent", levelMin=44, levelMax=44, speed=2, speedSource="tame", teaches={ {"Dive", 2}, {"Lightning Breath", 4} }, teachesSource="tame", spots={ {"Feralas", 53.62, 47.03} }, zones={ "Feralas" } },
+    [7445] = { name="Elder Shardtooth", family="Bear", levelMin=57, levelMax=58, speed=2, speedSource="tame", teaches={ {"Claw", 8} }, teachesSource="tame", spots={ {"Winterspring", 62.18, 60.86} }, zones={ "Winterspring" } },
     [8958] = { name="Angerclaw Mauler", family="Bear", levelMin=49, levelMax=50, speed=2, speedSource="tame", teaches={ {"Claw", 7}, {"Swipe", 4} }, teachesSource="tame", spots={ {"Felwood", 43.3, 23.24} }, zones={ "Felwood" } },

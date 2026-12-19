@@ -3,3 +3,4 @@
 -- author: p-915e5c4dff0f
     [2232] = { name="Tide Crawler", family="Crab", levelMin=12, levelMax=14, teaches={ {"Pinch", 1} }, teachesSource="lore", spots={ {"Darkshore", 41.95, 25.84} }, zones={ "Darkshore" } },
     [2235] = { name="Reef Crawler", family="Crab", levelMin=15, levelMax=17, teaches={ {"Pinch", 1} }, teachesSource="lore", spots={ {"Darkshore", 46.98, 21.03} }, zones={ "Darkshore" } },
+    [2321] = { name="Foreststrider Fledgling", family="Tallstrider", levelMin=11, levelMax=13, teaches={ {"Cower", 1} }, teachesSource="lore", spots={ {"Darkshore", 42.61, 42.91} }, zones={ "Darkshore" } },
