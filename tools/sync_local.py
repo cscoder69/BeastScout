@@ -272,6 +272,10 @@ def shared_files(saved_list, salt, families, abilities, own=None, held=None, kep
         # Players who disagree hold a beast back: an agreed list must outvote
         # every other one (a tame counting more than Beast Lore, as in game),
         # so two alts can't outweigh players who saw something else.
+        # A tame and a Beast Lore naming the same skills don't disagree.
+        def same_skills(a, b):
+            return a[0] == b[0] == "teaches" and a[2] == b[2]
+
         def score(key, members):
             return len(members) * TRUST.get(key[1], 1) if key[0] == "teaches" else len(members)
         for passed in (False, True):
@@ -279,7 +283,8 @@ def shared_files(saved_list, salt, families, abilities, own=None, held=None, kep
             for key, members in groups[passed].items():
                 if len(members) < MIN_AGREEING:
                     continue
-                rivals = [score(k, m) for k, m in groups[passed].items() if k != key]
+                rivals = [score(k, m) for k, m in groups[passed].items()
+                          if k != key and not same_skills(k, key)]
                 if rivals and max(rivals) >= score(key, members):
                     contested = True
                     continue

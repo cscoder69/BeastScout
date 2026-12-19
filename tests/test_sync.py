@@ -197,6 +197,8 @@ def main():
         5004: {"A": rep("tame", "Bite", 2), "B": rep("tame", "Bite", 2),
                "C": rep("tame", "Bite", 3), "D": rep("tame", "Bite", 3),
                "~E": rep("tame", "Bite", 2, 10), "~F": rep("tame", "Bite", 2, 20)},
+        5005: {"A": rep("tame", "Bite", 2), "B": rep("tame", "Bite", 2),
+               "E": rep("lore", "Bite", 2), "F": rep("lore", "Bite", 2), "G": rep("lore", "Bite", 2)},
     }
     families, abilities = sync_local.known_names()
     held = []
@@ -276,6 +278,7 @@ def main():
         "disputed: two against one is bundled": 5002 in bundled,
         "disputed: two tames don't outweigh three Beast Lores": 5003 not in bundled,
         "disputed: relays don't settle a first-hand dispute": 5004 not in bundled,
+        "not disputed: tames and Beast Lores naming the same skills": 5005 in bundled and 5005 not in held,
         "kept: tames the game dropped still beat newer Beast Lores":
             all(resynced.get(h, {}).get(6001, {}).get("speed") == 2 for h in ("p-aaa", "p-bbb", "p-ccc")),
         "kept: a player's newer report replaces their old one":
