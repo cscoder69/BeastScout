@@ -17,7 +17,7 @@ local function FamilyName(family) return ns.FamilyLabel(family) end
 -- A zone's name in the chosen language: the game's own map name when the
 -- game speaks that language, else the English key.
 local function ZoneLabel(zone)
-    if not zone or not ns.LANG or ns.LANG == "enUS" or not (GetLocale and GetLocale() == ns.LANG) then return zone end
+    if not zone or not ns.GameSpeaksIt() then return zone end
     local id = ns.ZONE_MAP_IDS and ns.ZONE_MAP_IDS[zone]
     local ok, info = pcall(function() return id and C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(id) end)
     return ok and info and info.name or zone

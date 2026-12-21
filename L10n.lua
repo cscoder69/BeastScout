@@ -61,10 +61,12 @@ function ns.ApplyLanguage()
     end
 end
 
--- The game speaks the chosen language, so its own names can be used.
+-- The game speaks the chosen language (English included), so its own names
+-- can be used.
 local function GameSpeaksIt()
-    return ns.LANG ~= "enUS" and GameLocale() == ns.LANG
+    return GameLocale() == ns.LANG
 end
+ns.GameSpeaksIt = GameSpeaksIt
 
 -- Hunter spells named in BeastScout's text that aren't pet skills.
 local GAME_SPELLS = { ["Beast Lore"] = 1462, ["Beast Training"] = 5149 }

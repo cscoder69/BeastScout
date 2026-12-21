@@ -1405,6 +1405,7 @@ local german = { [17253] = "Biss", [16827] = "Klaue", [1742] = "Ducken", [126309
     [1515] = "Wildtier zähmen" }
 local englishSpellInfo = GetSpellInfo
 GetSpellInfo = function(id) return german[id] end
+GetLocale = function() return "deDE" end
 
 check("ability names: German maps to English", ns.EnglishAbility("Biss") == "Bite" and ns.EnglishAbility("Klaue") == "Claw")
 check("ability names: English still works", ns.EnglishAbility("Bite") == "Bite")
@@ -1497,6 +1498,7 @@ check("zone by map ID", ns.CurrentZoneName() == "Elwynn Forest")
 C_Map = nil
 
 GetSpellInfo = englishSpellInfo
+GetLocale = nil
 units.pet, units.mouseover = nil, nil
 
 -- /beastscout probe: finds functions by name.
@@ -2679,6 +2681,15 @@ do
     check("translations: so do Beast Lore and Beast Training",
         ns.AbilityLabel("Beast Lore") == "Jogo1462" and ns.AbilityLabel("Beast Training") == "Jogo5149")
     check("translations: and the pet's happiness", ns.GameText("PET_HAPPINESS3", "Happy") == "Jogo feliz")
+    GetLocale = function() return "enUS" end
+    ns.ApplyLanguage()
+    check("translations: in English too, skills show the game's name",
+        ns.LANG == "enUS" and ns.AbilityLabel("Bite") == "Jogo17253" and ns.GameText("PET_HAPPINESS3", "Happy") == "Jogo feliz")
+    GetLocale = function() return "ptBR" end
+    BeastScoutDB.language = "enUS"
+    ns.ApplyLanguage()
+    check("translations: English picked on a Portuguese game keeps English names", ns.AbilityLabel("Bite") == "Bite")
+    BeastScoutDB.language = nil
     GetSpellInfo, C_Spell, PET_HAPPINESS3 = realSpellInfo, realSpell, saveMood
     GetLocale = function() return "deDE" end
     ns.ApplyLanguage()
