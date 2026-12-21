@@ -37,6 +37,7 @@ local function TooltipSetting(key, label, tip)
 end
 
 -- What's in the window, in order. get() says whether it's on; set(on) turns it on or off.
+-- Labels and tips are English keys, translated when the window is built (L10n.lua).
 ns.SETTINGS = {
     { heading = "General" },
     { label = "Minimap button", tip = "The BeastScout button on the edge of the minimap.",
@@ -105,6 +106,23 @@ local function Refresh()
     for _, row in ipairs(frame.rows) do row.paint(row.setting.get() and true or false) end
 end
 
+-- Language ---------------------------------------------------------------------------
+-- A button that steps through ns.LANGUAGES. The choice is saved at once and
+-- applies after a /reload, so the window offers one.
+
+local function LanguageIndex()
+    local want = BeastScoutDB.language or "auto"
+    for i, lang in ipairs(ns.LANGUAGES) do
+        if lang[1] == want then return i end
+    end
+    return 1
+end
+
+local function LanguageName(i)
+    local lang = ns.LANGUAGES[i]
+    return lang[1] == "auto" and ns.T(lang[2]) or lang[2]
+end
+
 local function Make()
     local Look = ns.Look
     local daylight = Look.Daylight()
@@ -122,18 +140,47 @@ local function Make()
 
     local heading = Look.Text(f, "title", "GameFontNormalLarge")
     heading:SetPoint("TOPLEFT", 16, -14)
-    heading:SetText(daylight and "BeastScout settings" or "|cffabd473BeastScout|r settings")
+    heading:SetText(daylight and ns.T("BeastScout settings") or ns.T("%s settings", "|cffabd473BeastScout|r"))
     if daylight then Look.Color(heading, "TITLE") end
     Look.Close(f)
 
     f.rows = {}
     local y = -46
+
+    -- Language, first: whoever needs it may not read the rest yet.
+    local langLabel = Look.Text(f, "small", "GameFontHighlight")
+    langLabel:SetPoint("TOPLEFT", 20, y - 5)
+    langLabel:SetText(ns.T("Language"))
+    if daylight then Look.Color(langLabel, "VALUE") end
+    local lang = Look.Button(f, LanguageName(LanguageIndex()), 170)
+    lang:SetPoint("TOPLEFT", 120, y)
+    local reload = Look.Button(f, ns.T("Reload to apply"), 120)
+    reload:SetPoint("LEFT", lang, "RIGHT", 8, 0)
+    reload:SetScript("OnClick", function() ReloadUI() end)
+    reload:Hide()
+    local function SetLangLabel(b, text)
+        if b.text then b.text:SetText(text) else b:SetText(text) end
+    end
+    lang:SetScript("OnClick", function(self)
+        local i = LanguageIndex() % #ns.LANGUAGES + 1
+        BeastScoutDB.language = ns.LANGUAGES[i][1] ~= "auto" and ns.LANGUAGES[i][1] or nil
+        SetLangLabel(self, LanguageName(i))
+        reload:Show()
+    end)
+    lang:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(ns.T("Language"), 1, 1, 1)
+        GameTooltip:AddLine(ns.T("Click to change BeastScout's language. Game language follows your game client; skill and family names come from the game."), nil, nil, nil, true)
+        GameTooltip:Show()
+    end)
+    lang:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    y = y - 34
     for _, s in ipairs(ns.SETTINGS) do
         if s.heading then
             if #f.rows > 0 then y = y - 8 end
             local h = Look.Text(f, "head", "GameFontNormal")
             h:SetPoint("TOPLEFT", 16, y)
-            h:SetText(s.heading)
+            h:SetText(ns.T(s.heading))
             Look.Color(h, daylight and "LABEL" or "TITLE")
             y = y - 22
         else
@@ -147,7 +194,7 @@ local function Make()
             label:SetPoint("LEFT", toggle, "RIGHT", 8, 0)
             label:SetPoint("RIGHT")
             label:SetJustifyH("LEFT")
-            label:SetText(s.label)
+            label:SetText(ns.T(s.label))
             if daylight then Look.Color(label, "VALUE") end
             row.setting, row.toggle, row.label, row.paint = s, toggle, label, paint
             local function Flip()
@@ -156,8 +203,8 @@ local function Make()
             end
             local function Tip(self)
                 GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-                GameTooltip:SetText(s.label, 1, 1, 1)
-                GameTooltip:AddLine(s.tip, nil, nil, nil, true)
+                GameTooltip:SetText(ns.T(s.label), 1, 1, 1)
+                GameTooltip:AddLine(ns.T(s.tip), nil, nil, nil, true)
                 GameTooltip:Show()
             end
             row:SetScript("OnClick", Flip)
@@ -175,18 +222,18 @@ local function Make()
     y = y - 12
     local listHeading = Look.Text(f, "head", "GameFontNormal")
     listHeading:SetPoint("TOPLEFT", 16, y)
-    listHeading:SetText("Your lists")
+    listHeading:SetText(ns.T("Your lists"))
     Look.Color(listHeading, daylight and "LABEL" or "TITLE")
     y = y - 26
     local last
     f.lists = {}
     for _, l in ipairs(LISTS) do
-        local b = Look.Button(f, l[1], 120)
+        local b = Look.Button(f, ns.T(l[1]), 120)
         if last then b:SetPoint("LEFT", last, "RIGHT", 8, 0) else b:SetPoint("TOPLEFT", 20, y) end
         b:SetScript("OnClick", function() ns.ToggleUI(l[2]) end)
         b:SetScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:SetText(l[3], 1, 1, 1, 1, true)
+            GameTooltip:SetText(ns.T(l[3]), 1, 1, 1, 1, true)
             GameTooltip:Show()
         end)
         b:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -200,7 +247,7 @@ local function Make()
     note:SetWidth(WIDTH - 32)
     note:SetJustifyH("LEFT")
     if daylight then Look.Color(note, "TEXT") end
-    note:SetText("The slash commands (/beastscout help) change these too.")
+    note:SetText(ns.T("The slash commands (/beastscout help) change these too."))
     y = y - 26
 
     f:SetSize(WIDTH, -y)
@@ -232,11 +279,11 @@ function ns.RegisterOptionsPage()
     panel.name = "BeastScout"
     local text = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     text:SetPoint("TOPLEFT", 16, -16)
-    text:SetText("|cffabd473BeastScout|r keeps its settings in its own window.")
+    text:SetText(ns.T("%s keeps its settings in its own window.", "|cffabd473BeastScout|r"))
     local open = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
     open:SetSize(200, 24)
     open:SetPoint("TOPLEFT", text, "BOTTOMLEFT", 0, -12)
-    open:SetText("Open BeastScout settings")
+    open:SetText(ns.T("Open BeastScout settings"))
     open:SetScript("OnClick", function()
         if SettingsPanel and SettingsPanel.Hide then SettingsPanel:Hide() end
         if InterfaceOptionsFrame and InterfaceOptionsFrame.Hide then InterfaceOptionsFrame:Hide() end

@@ -203,7 +203,7 @@ local function Show(result)
         Color(row.text, data.grey and "OFF" or "VALUE")
         -- One button per row: Remove for pet stats (Show for a hidden skill), Go for a known spot.
         row.data = data
-        SetLabel(row.way, data.forget and (data.forgetLabel or "Remove") or "Go")
+        SetLabel(row.way, data.forget and (data.forgetLabel or ns.T("Remove")) or ns.T("Go"))
         row.way:SetWidth(data.forget and 70 or 40)
         local way = data.forget ~= nil or data.spot ~= nil
         row.way:SetShown(way)
@@ -226,7 +226,7 @@ end
 local function UpdateFooter()
     local n = 0
     for _ in pairs(BeastScoutDB.npcs) do n = n + 1 end
-    frame.footer:SetText(n .. " beasts recorded by you")
+    frame.footer:SetText(ns.T("%d beasts recorded by you", n))
 end
 
 local function Make()
@@ -262,7 +262,7 @@ local function Make()
         heading:SetText("|cffabd473BeastScout|r")
     end
     Close(f)
-    local settings = Button(f, "Settings", 80)
+    local settings = Button(f, ns.T("Settings"), 80)
     f.settings = settings
     settings:SetPoint("TOPRIGHT", -44, -12)
     settings:SetScript("OnClick", function() ns.ToggleSettings() end)
@@ -283,18 +283,18 @@ local function Make()
     search:SetAutoFocus(false)
     search:SetScript("OnEnterPressed", function(self) Run(self:GetText()) end)
     search:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
-    local find = Button(f, "Find", 70)
+    local find = Button(f, ns.T("Find"), 70)
     find:SetPoint("LEFT", search, "RIGHT", 8, 0)
     find:SetScript("OnClick", function() Run(search:GetText()) end)
     local hint = Text(f, "tiny", "GameFontDisableSmall")
     hint:SetPoint("TOPLEFT", search, "BOTTOMLEFT", daylight and 2 or -4, -3)
     if daylight then Color(hint, "LABEL") end
-    hint:SetText("A skill (bite 2), family (cat), name, fast, tank, upgrades, zone, wishlist, food, pets")
+    hint:SetText(ns.T("A skill (bite 2), family (cat), name, fast, tank, upgrades, zone, wishlist, food, pets"))
 
     local quick = { { "Fastest", "fast", 90 }, { "Tank", "tank", 70 }, { "Upgrades for my pet", "upgrades", 150 }, { "This zone", "zone", 90 } }
     local last
     for _, q in ipairs(quick) do
-        local b = Button(f, q[1], q[3])
+        local b = Button(f, ns.T(q[1]), q[3])
         if last then b:SetPoint("LEFT", last, "RIGHT", 6, 0) else b:SetPoint("TOPLEFT", 16, -86) end
         b:SetScript("OnClick", function() Run(q[2]) end)
         last = b
@@ -319,7 +319,7 @@ local function Make()
         text:SetJustifyH("LEFT")
         text:SetWordWrap(false)
         row.text = text
-        local way = Button(row, "Go", 40, 18)
+        local way = Button(row, ns.T("Go"), 40, 18)
         way:SetPoint("RIGHT")
         way:SetScript("OnClick", function()
             local data = row.data
@@ -332,12 +332,12 @@ local function Make()
         end)
         way:SetScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:SetText(row.data and row.data.forgetTip or "Set a map waypoint")
+            GameTooltip:SetText(row.data and row.data.forgetTip or ns.T("Set a map waypoint"))
             GameTooltip:Show()
         end)
         way:SetScript("OnLeave", function() GameTooltip:Hide() end)
         row.way = way
-        local hide = Button(row, "Hide", 50, 18)
+        local hide = Button(row, ns.T("Hide"), 50, 18)
         hide:SetPoint("RIGHT", way, "LEFT", -4, 0)
         hide:SetScript("OnClick", function()
             local data = row.data
@@ -348,8 +348,8 @@ local function Make()
         end)
         hide:SetScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:SetText(row.data and row.data.ignoreTip or "Don't suggest this skill")
-            GameTooltip:AddLine("/beastscout ignore brings it back", 1, 1, 1)
+            GameTooltip:SetText(row.data and row.data.ignoreTip or ns.T("Don't suggest this skill"))
+            GameTooltip:AddLine(ns.T("/beastscout ignore brings it back"), 1, 1, 1)
             GameTooltip:Show()
         end)
         hide:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -373,13 +373,13 @@ local function Make()
     note:SetPoint("BOTTOMLEFT", 18, 40)
     note:SetWidth(WIDTH - 36)
     note:SetJustifyH("LEFT")
-    local hidden = Button(f, "Hidden", 80)
+    local hidden = Button(f, ns.T("Hidden"), 80)
     f.hidden = hidden
     hidden:SetPoint("BOTTOMRIGHT", -14, 38)
     hidden:SetScript("OnClick", function() Run("hidden") end)
     hidden:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText("Skills you've hidden, with a button to show each again")
+        GameTooltip:SetText(ns.T("Skills you've hidden, with a button to show each again"))
         GameTooltip:Show()
     end)
     hidden:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -389,13 +389,13 @@ local function Make()
     f.footer = footer
     if daylight then Color(footer, "LABEL") end
     footer:SetPoint("BOTTOMLEFT", 18, 18)
-    local export = Button(f, "Export", 80)
+    local export = Button(f, ns.T("Export"), 80)
     export:SetPoint("BOTTOMRIGHT", -14, 12)
     export:SetScript("OnClick", function() ns.ShowExport() end)
-    local stats = Button(f, "Pet stats", 90)
+    local stats = Button(f, ns.T("Pet stats"), 90)
     stats:SetPoint("RIGHT", export, "LEFT", -6, 0)
     stats:SetScript("OnClick", function() Run("stats") end)
-    local pets = Button(f, "My pets", 80)
+    local pets = Button(f, ns.T("My pets"), 80)
     pets:SetPoint("RIGHT", stats, "LEFT", -6, 0)
     pets:SetScript("OnClick", function() Run("pets") end)
     -- New frames start shown; start hidden so the first toggle opens it.
@@ -482,7 +482,7 @@ function ns.CreateMinimapButton()
     b:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
         GameTooltip:SetText("|cffabd473BeastScout|r")
-        GameTooltip:AddLine("Click to open, right-click for settings, drag to move.", 1, 1, 1)
+        GameTooltip:AddLine(ns.T("Click to open, right-click for settings, drag to move."), 1, 1, 1)
         GameTooltip:Show()
     end)
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)

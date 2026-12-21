@@ -9,6 +9,27 @@ local HEADER = "|cffabd473BeastScout|r"
 local GREY = "|cff9d9d9d"
 ns.UPGRADE_COLOR = "|cff40ff40"
 
+-- Shown text goes through ns.T (L10n.lua); names from the game data through
+-- ns.AbilityLabel / ns.FamilyLabel. Lookups and saved data keep English keys.
+local function Skill(ability) return ns.AbilityLabel(ability) end
+local function FamilyName(family) return ns.FamilyLabel(family) end
+
+-- A zone's name in the chosen language: the game's own map name when the
+-- game speaks that language, else the English key.
+local function ZoneLabel(zone)
+    if not zone or not ns.LANG or ns.LANG == "enUS" or not (GetLocale and GetLocale() == ns.LANG) then return zone end
+    local id = ns.ZONE_MAP_IDS and ns.ZONE_MAP_IDS[zone]
+    local ok, info = pcall(function() return id and C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(id) end)
+    return ok and info and info.name or zone
+end
+
+-- English skill keys -> their shown names, in the same order.
+local function SkillLabels(names)
+    local out = {}
+    for i, name in ipairs(names) do out[i] = Skill(name) end
+    return out
+end
+
 -- Never suggested as upgrades: the Faster/Slower Attack passives come only
 -- with the tame. They don't appear in Beast Training even after taming three
 -- Faster Attack pets (seen in game 2026-11-13).
@@ -103,14 +124,16 @@ end
 -- "Bite 2 (has 1, 4 TP)", "Cower 1 (new, 8 TP)", "Claw 3 (at pet level 16)",
 -- or for ranks you can already teach: "Bite 2 (train it, 4 TP)".
 function ns.DescribeUpgrade(o)
+    local skill = Skill(o.ability) .. " " .. o.rank
     if o.trainable then
-        if not o.learnable then return o.ability .. " " .. o.rank .. " (train at pet level " .. o.needs .. ")" end
-        return o.ability .. " " .. o.rank .. " (train it" .. (o.cost and (", " .. o.cost .. " TP") or "") .. ")"
+        if not o.learnable then return ns.T("%s (train at pet level %s)", skill, o.needs) end
+        if o.cost then return ns.T("%s (train it, %s TP)", skill, o.cost) end
+        return ns.T("%s (train it)", skill)
     end
-    if not o.learnable then return o.ability .. " " .. o.rank .. " (at pet level " .. o.needs .. ")" end
-    local parts = { o.has > 0 and ("has " .. o.has) or "new" }
-    if o.cost then parts[#parts + 1] = o.cost .. " TP" end
-    return o.ability .. " " .. o.rank .. " (" .. table.concat(parts, ", ") .. ")"
+    if not o.learnable then return ns.T("%s (at pet level %s)", skill, o.needs) end
+    local parts = { o.has > 0 and ns.T("has %s", o.has) or ns.T("new") }
+    if o.cost then parts[#parts + 1] = ns.T("%s TP", o.cost) end
+    return skill .. " (" .. table.concat(parts, ", ") .. ")"
 end
 
 -- For the tooltip: every upgrade, including ranks your pet is too young for,
@@ -149,37 +172,40 @@ function ns.IgnoreCommand(rest)
     rest = (rest or ""):gsub("^%s+", ""):gsub("%s+$", ""):lower()
     local ok, pet = ReadPet()
     if not ok or not pet.name then
-        print(HEADER .. ": summon the pet first; ignored skills are kept for each pet.")
+        print(HEADER .. ": " .. ns.T("summon the pet first; ignored skills are kept for each pet."))
         return
     end
     if rest == "" then
         local names = IgnoredNames(pet)
         if #names == 0 then
-            print(HEADER .. ": no skills ignored for " .. pet.name .. ". /beastscout ignore cower stops suggesting Cower for it.")
+            print(HEADER .. ": " .. ns.T("no skills ignored for %s. /beastscout ignore cower stops suggesting Cower for it.", pet.name))
         else
-            print(HEADER .. ": not suggested for " .. pet.name .. ": " .. table.concat(names, ", ")
-                .. ". /beastscout ignore <skill> again brings one back.")
+            print(HEADER .. ": " .. ns.T("not suggested for %s: %s. /beastscout ignore <skill> again brings one back.",
+                pet.name, table.concat(SkillLabels(names), ", ")))
         end
         return
     end
     local ability
+    -- The English name or the shown one ("mordida" on a Portuguese game).
     for _, a in ipairs(ns.TAME_ABILITIES) do
-        if a:lower() == rest then ability = a break end
+        if a:lower() == rest or Skill(a):lower() == rest then ability = a break end
     end
     if not ability then
         local matches = {}
         for _, a in ipairs(ns.TAME_ABILITIES) do
-            if a:lower():find(rest, 1, true) == 1 then matches[#matches + 1] = a end
+            if a:lower():find(rest, 1, true) == 1 or Skill(a):lower():find(rest, 1, true) == 1 then
+                matches[#matches + 1] = a
+            end
         end
         if #matches ~= 1 then
-            print(HEADER .. ": " .. (#matches == 0 and ("no pet skill called \"" .. rest .. "\"")
-                or ("\"" .. rest .. "\" could be " .. table.concat(matches, " or "))) .. ".")
+            print(HEADER .. ": " .. (#matches == 0 and ns.T("no pet skill called \"%s\".", rest)
+                or ns.T("\"%s\" could be %s.", rest, table.concat(SkillLabels(matches), ns.T(" or ")))))
             return
         end
         ability = matches[1]
     end
     if NEVER[ability] then
-        print(HEADER .. ": " .. ability .. " comes with a tame and is never suggested as an upgrade.")
+        print(HEADER .. ": " .. ns.T("%s comes with a tame and is never suggested as an upgrade.", Skill(ability)))
         return
     end
     BeastScoutDB.ignore = BeastScoutDB.ignore or {}
@@ -187,10 +213,10 @@ function ns.IgnoreCommand(rest)
     local list = BeastScoutDB.ignore[key] or {}
     if list[ability] then
         list[ability] = nil
-        print(HEADER .. ": " .. ability .. " is suggested for " .. pet.name .. " again.")
+        print(HEADER .. ": " .. ns.T("%s is suggested for %s again.", Skill(ability), pet.name))
     else
         list[ability] = true
-        print(HEADER .. ": " .. ability .. " won't be suggested for " .. pet.name .. ". Ignore it again to bring it back.")
+        print(HEADER .. ": " .. ns.T("%s won't be suggested for %s. Ignore it again to bring it back.", Skill(ability), pet.name))
     end
     BeastScoutDB.ignore[key] = next(list) and list or nil
 end
@@ -204,26 +230,27 @@ local function SearchHidden()
         name = name or key
         for ability in pairs(list) do
             rows[#rows + 1] = {
-                text = ability .. ": hidden for " .. name .. (family and family ~= "nil" and (" (" .. family .. ")") or ""),
+                text = ns.T("%s: hidden for %s", Skill(ability), name)
+                    .. (family and family ~= "nil" and (" (" .. FamilyName(family) .. ")") or ""),
                 pet = name, ability = ability,
                 forget = function()
                     list[ability] = nil
                     if not next(list) then BeastScoutDB.ignore[key] = nil end
                 end,
-                forgetLabel = "Show", forgetTip = "Suggest " .. ability .. " for " .. name .. " again",
+                forgetLabel = ns.T("Show"), forgetTip = ns.T("Suggest %s for %s again", Skill(ability), name),
             }
         end
     end
     if #rows == 0 then
-        return { title = "no skills are hidden for your pets", rows = {}, none = true,
-            note = "Hide on an Upgrades for my pet row (or /beastscout ignore <skill>) stops suggesting one." }
+        return { title = ns.T("no skills are hidden for your pets"), rows = {}, none = true,
+            note = ns.T("Hide on an Upgrades for my pet row (or /beastscout ignore <skill>) stops suggesting one.") }
     end
     table.sort(rows, function(a, b)
         if a.pet ~= b.pet then return a.pet < b.pet end
         return a.ability < b.ability
     end)
-    return { title = "skills hidden from your pets' upgrades", rows = rows,
-        note = "Show suggests it again for that pet." }
+    return { title = ns.T("skills hidden from your pets' upgrades"), rows = rows,
+        note = ns.T("Show suggests it again for that pet.") }
 end
 
 -- Your summoned pet first, then every other pet you've had out in the last
@@ -256,7 +283,7 @@ function ns.UpgradeLines(teaches)
     local lines = {}
     for _, pet in ipairs(YourPets()) do
         local ups = ns.UpgradesFor(teaches, pet)
-        if #ups > 0 then lines[#lines + 1] = "Upgrade for " .. pet.name .. ": " .. table.concat(ups, ", ") end
+        if #ups > 0 then lines[#lines + 1] = ns.T("Upgrade for %s: %s", pet.name, table.concat(ups, ", ")) end
     end
     return lines
 end
@@ -272,7 +299,7 @@ local function ParseQuery(query)
     local rank = rankText and (tonumber(rankText) or ROMAN[rankText:upper()])
     if not rank then name = query end
     for _, ability in ipairs(ns.TAME_ABILITIES) do
-        if ability:lower() == name:lower() then return ability, rank end
+        if ability:lower() == name:lower() or Skill(ability):lower() == name:lower() then return ability, rank end
     end
     return nil
 end
@@ -387,8 +414,8 @@ local function Spots(npcId)
 end
 
 local function Yards(dist)
-    if dist < 1000 then return string.format("~%d yd", math.floor(dist / 50 + 0.5) * 50) end
-    return string.format("~%.1fk yd", dist / 1000)
+    if dist < 1000 then return ns.T("~%d yd", math.floor(dist / 50 + 0.5) * 50) end
+    return ns.T("~%.1fk yd", dist / 1000)
 end
 
 -- Waypoints ------------------------------------------------------------------------
@@ -421,7 +448,7 @@ local function WatchArrival()
     local continent, wx, wy = PlayerWorldPos()
     if continent and continent == placed.continent
             and math.sqrt((wx - placed.wx) ^ 2 + (wy - placed.wy) ^ 2) <= ARRIVED then
-        print(HEADER .. ": you're there; waypoint cleared.")
+        print(HEADER .. ": " .. ns.T("you're there; waypoint cleared."))
         ClearWaypoint()
         return
     end
@@ -430,23 +457,31 @@ end
 
 -- Puts the map waypoint on zone x, y (map percent). what: who's there, for chat.
 local function Place(zone, x, y, what)
-    local at = zone .. " " .. x .. ", " .. y
+    local shownZone = ZoneLabel(zone)
+    local at = shownZone .. " " .. x .. ", " .. y
     local mapID = MapID(zone)
     if not (mapID and C_Map and C_Map.SetUserWaypoint and UiMapPoint and UiMapPoint.CreateFromCoordinates) then
-        print(HEADER .. ": can't place a waypoint here. " .. (what and (what .. " is at ") or "That's ") .. at .. ".")
+        print(HEADER .. ": " .. (what and ns.T("can't place a waypoint here. %s is at %s.", what, at)
+            or ns.T("can't place a waypoint here. That's %s.", at)))
         return false
     end
     if C_Map.CanSetUserWaypointOnMap and not C_Map.CanSetUserWaypointOnMap(mapID) then
-        print(HEADER .. ": " .. zone .. " doesn't allow waypoints" .. (what and (". " .. what .. " is at " .. x .. ", " .. y) or "") .. ".")
+        print(HEADER .. ": " .. (what and ns.T("%s doesn't allow waypoints. %s is at %s, %s.", shownZone, what, x, y)
+            or ns.T("%s doesn't allow waypoints.", shownZone)))
         return false
     end
     local ok = pcall(C_Map.SetUserWaypoint, UiMapPoint.CreateFromCoordinates(mapID, x / 100, y / 100))
     if ok and C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then
         pcall(C_SuperTrack.SetSuperTrackedUserWaypoint, true)
     end
-    print(HEADER .. ": " .. (ok and "waypoint set" or "couldn't set a waypoint")
-        .. (what and (" for " .. what .. ",") or " on") .. " " .. at .. "."
-        .. (ok and " It clears when you get there, or with /beastscout way clear." or ""))
+    local said
+    if ok then
+        said = what and ns.T("waypoint set for %s, %s. It clears when you get there, or with /beastscout way clear.", what, at)
+            or ns.T("waypoint set on %s. It clears when you get there, or with /beastscout way clear.", at)
+    else
+        said = what and ns.T("couldn't set a waypoint for %s, %s.", what, at) or ns.T("couldn't set a waypoint on %s.", at)
+    end
+    print(HEADER .. ": " .. said)
     if ok then
         local continent, wx, wy = WorldPos(mapID, x, y)
         placed = { mapID = mapID, x = x / 100, y = y / 100, continent = continent, wx = wx, wy = wy }
@@ -458,8 +493,9 @@ end
 -- A waypoint to one find result (a row of the window, or of the last find).
 function ns.WaypointTo(m)
     if not m.spot then
-        print(HEADER .. ": no spawn point known for " .. (m.name or "that one")
-            .. (m.where and ("; look in " .. m.where) or "") .. ".")
+        local name = m.name or ns.T("that one")
+        print(HEADER .. ": " .. (m.where and ns.T("no spawn point known for %s; look in %s.", name, m.where)
+            or ns.T("no spawn point known for %s.", name)))
         return
     end
     Place(m.spot[1], m.spot[2], m.spot[3], m.name)
@@ -468,7 +504,7 @@ end
 function ns.Waypoint(index)
     local m = results[tonumber(index) or 0]
     if not m then
-        print(HEADER .. ": run /beastscout find first, then /beastscout way <number>.")
+        print(HEADER .. ": " .. ns.T("run /beastscout find first, then /beastscout way <number>."))
         return
     end
     ns.WaypointTo(m)
@@ -509,30 +545,30 @@ function ns.WayCommand(rest)
     if word == "clear" or word == "off" or word == "remove" then
         local ours = StillOurs()
         ClearWaypoint()
-        print(HEADER .. ": " .. (ours and "waypoint cleared." or "map waypoint cleared."))
+        print(HEADER .. ": " .. (ours and ns.T("waypoint cleared.") or ns.T("map waypoint cleared.")))
         return
     end
     if rest:match("^%d+$") then return ns.Waypoint(rest) end
     local zoneText, x, y = rest:gsub(",", " "):match("^(.-)%s*([%d%.]+)%s+([%d%.]+)$")
     x, y = tonumber(x), tonumber(y)
     if not (x and y) then
-        print(HEADER .. ": /beastscout way 2 (a row of the last find), way Ashenvale 42.6 72.1, way 42.6 72.1 (your zone), or way clear.")
+        print(HEADER .. ": " .. ns.T("/beastscout way 2 (a row of the last find), way Ashenvale 42.6 72.1, way 42.6 72.1 (your zone), or way clear."))
         return
     end
     if x < 0 or x > 100 or y < 0 or y > 100 then
-        print(HEADER .. ": map coordinates go from 0 to 100.")
+        print(HEADER .. ": " .. ns.T("map coordinates go from 0 to 100."))
         return
     end
     local zone
     if zoneText == "" then
         zone = CurrentZone()
-        if not zone then print(HEADER .. ": can't tell which zone you're in; add it: way Ashenvale 42.6 72.1.") return end
+        if not zone then print(HEADER .. ": " .. ns.T("can't tell which zone you're in; add it: way Ashenvale 42.6 72.1.")) return end
     else
         local many
         zone, many = FindZone(zoneText)
         if not zone then
-            print(HEADER .. ": " .. (many and ("more than one zone starts with \"" .. zoneText .. "\"; type more of it.")
-                or ("no zone called \"" .. zoneText .. "\".")))
+            print(HEADER .. ": " .. (many and ns.T("more than one zone starts with \"%s\"; type more of it.", zoneText)
+                or ns.T("no zone called \"%s\".", zoneText)))
             return
         end
     end
@@ -571,18 +607,26 @@ local function Plural(family)
     return family .. "s"
 end
 
+-- A family in a list title: "Wolves" in English, a whole phrase elsewhere
+-- ("feras da família Lobo"), since family names can't be made plural by rule.
+local function FamilyPlural(family)
+    if not ns.LANG or ns.LANG == "enUS" then return Plural(family) end
+    return ns.T("beasts of the %s family", FamilyName(family))
+end
+
 -- "cat", "cats", "wolves", "birds of prey" -> "Cat", "Wolf", "Bird of Prey".
 local function ParseFamily(query)
     local q = query:lower():gsub("^%s+", ""):gsub("%s+$", "")
     for family in pairs(ns.FAMILIES) do
         local f = family:lower()
         local plural = f:gsub("f$", "ve") .. "s" -- wolf -> wolves
-        if q == f or q == f .. "s" or q == plural or q == f:gsub("^(%a+)", "%1s") then return family end
+        if q == f or q == f .. "s" or q == plural or q == f:gsub("^(%a+)", "%1s")
+            or q == FamilyName(family):lower() then return family end
     end
 end
 
 local function Levels(m)
-    if m.levelMin == 0 and not m.levelMax then return "level ?" end
+    if m.levelMin == 0 and not m.levelMax then return ns.T("level ?") end
     return m.levelMin .. ((m.levelMax and m.levelMax ~= m.levelMin) and ("-" .. m.levelMax) or "")
 end
 
@@ -611,7 +655,12 @@ local function Describe(npcId, here, m)
     local zones = Field(npcId, "zones")
     m.name, m.family = Field(npcId, "name") or "?", Field(npcId, "family") or "?"
     m.levelMin, m.levelMax, m.spot, m.dist = low, high, spot, dist
-    m.where = spot and spot[1] or (zones and table.concat(zones, ", "))
+    local shownZones
+    if zones then
+        shownZones = {}
+        for i, z in ipairs(zones) do shownZones[i] = ZoneLabel(z) end
+    end
+    m.where = spot and ZoneLabel(spot[1]) or (shownZones and table.concat(shownZones, ", "))
     m.sortDist = dist
     if not dist and here and here[1] then
         -- No coordinates: sort by the middle of each zone it's found in, so a
@@ -676,10 +725,10 @@ local function Rank(matches, fast)
     return matches, hidden, #reachable == 0
 end
 
-local function Counted(count, what, hidden, limit, order)
-    if count == 1 then what = what:gsub("^beasts teach ", "beast teaches "):gsub("beasts", "beast", 1) end -- not "1 beasts"
-    return count .. " " .. what .. (hidden > 0 and (" (" .. hidden .. " above your level hidden)") or "")
-        .. (count > limit and (", showing " .. limit) or "") .. ", " .. order
+-- counted: the count with what was found, already worded ("12 Cats").
+local function Counted(counted, count, hidden, limit, order)
+    return counted .. (hidden > 0 and ns.T(" (%d above your level hidden)", hidden) or "")
+        .. (count > limit and ns.T(", showing %d", limit) or "") .. ", " .. order
 end
 
 local function Take(matches, limit, Label)
@@ -722,15 +771,18 @@ local function SearchBeasts(query, limit)
         if not ability and not fast then
             nameKey = NameKey(query)
             if #nameKey < 3 then
-                return { error = "find what? e.g. bite 2, faster attack 5, cat, fast, tank, upgrades, or a beast's name" }
+                return { error = ns.T("find what? e.g. bite 2, faster attack 5, cat, fast, tank, upgrades, or a beast's name") }
             end
         elseif not ability then
-            return { error = "find what? e.g. bite 2, faster attack 5, cat, fast, tank, upgrades, or a beast's name" }
+            return { error = ns.T("find what? e.g. bite 2, faster attack 5, cat, fast, tank, upgrades, or a beast's name") }
         end
     end
     local listing = family or anyFamily or nameKey or rares
-    local what = rares and "rare beasts" or nameKey and ('beasts named "' .. query:gsub("^%s+", ""):gsub("%s+$", "") .. '"')
-        or anyFamily and "beasts" or family and Plural(family) or (ability .. (rank and (" " .. rank) or ""))
+    local typed = query:gsub("^%s+", ""):gsub("%s+$", "")
+    -- What was looked for: a list ("rare beasts", "Cats") or a skill ("Bite 2").
+    local what = rares and ns.T("rare beasts") or nameKey and ns.T("beasts named \"%s\"", typed)
+        or anyFamily and ns.T("beasts") or family and FamilyPlural(family)
+        or (Skill(ability) .. (rank and (" " .. rank) or ""))
 
     local here, matches = Here(), {}
     for npcId in pairs(AllIds()) do
@@ -750,7 +802,8 @@ local function SearchBeasts(query, limit)
         end
     end
     if #matches == 0 and nameKey then
-        return { error = "no beast's name has \"" .. query:match("^%s*(.-)%s*$") .. "\" in it. find what? e.g. bite 2, faster attack 5, cat, fast, tank, upgrades, or a beast's name" }
+        return { error = ns.T("no beast's name has \"%s\" in it.", query:match("^%s*(.-)%s*$")) .. " "
+            .. ns.T("find what? e.g. bite 2, faster attack 5, cat, fast, tank, upgrades, or a beast's name") }
     end
     if #matches == 0 and ability and rank then
         -- Say which ranks we do know, so "none" doesn't read as "doesn't exist".
@@ -763,28 +816,42 @@ local function SearchBeasts(query, limit)
         local ranks = {}
         for r in pairs(known) do ranks[#ranks + 1] = r end
         table.sort(ranks)
-        return { error = "no beast known yet that teaches " .. what .. "."
-            .. (#ranks > 0 and (" Known: " .. ability .. " " .. table.concat(ranks, ", ") .. ".") or "")
-            .. " Tame one that has it and BeastScout records it for everyone." }
+        return { error = ns.T("no beast known yet that teaches %s.", what)
+            .. (#ranks > 0 and (" " .. ns.T("Known: %s %s.", Skill(ability), table.concat(ranks, ", "))) or "")
+            .. " " .. ns.T("Tame one that has it and BeastScout records it for everyone.") }
     end
     if #matches == 0 then
-        return { error = "no " .. (listing and (what .. " found") or ("beast found that teaches " .. what)) .. "." }
+        return { error = listing and ns.T("no %s found.", what) or ns.T("no beast found that teaches %s.", what) }
     end
 
     local hidden, noneTameable
     matches, hidden, noneTameable = Rank(matches, fast)
-    local order = noneTameable and "none you can tame yet, lowest level first"
-        or (fast and "fastest first" or "closest first")
+    local order = noneTameable and ns.T("none you can tame yet, lowest level first")
+        or (fast and ns.T("fastest first") or ns.T("closest first"))
+    -- "12 Cats", "1 beast teaches Bite 2": one whole phrase per case, since
+    -- other languages word the singular and plural differently.
+    local n, counted = #matches, nil
+    if rares then
+        counted = n == 1 and ns.T("%d rare beast", n) or ns.T("%d rare beasts", n)
+    elseif nameKey then
+        counted = n == 1 and ns.T("%d beast named \"%s\"", n, typed) or ns.T("%d beasts named \"%s\"", n, typed)
+    elseif anyFamily then
+        counted = n == 1 and ns.T("%d beast", n) or ns.T("%d beasts", n)
+    elseif family then
+        counted = ns.T("%d %s", n, n == 1 and FamilyName(family) or FamilyPlural(family))
+    else
+        counted = n == 1 and ns.T("%d beast teaches %s", n, what) or ns.T("%d beasts teach %s", n, what)
+    end
     return {
-        title = Counted(#matches, listing and (#matches == 1 and family or what) or ("beasts teach " .. what), hidden, limit, order),
+        title = Counted(counted, n, hidden, limit, order),
         rows = Take(matches, limit, function(m)
             if listing then
                 -- Name the family only when the list mixes them.
-                return m.name .. " (" .. ((anyFamily or nameKey or rares) and (m.family .. " ") or "") .. Levels(m) .. ")"
+                return m.name .. " (" .. ((anyFamily or nameKey or rares) and (FamilyName(m.family) .. " ") or "") .. Levels(m) .. ")"
                     .. (m.speed and (" " .. string.format("%.1f", m.speed)) or "") .. Place(m)
-                    .. (m.unsure and ", may not be tameable" or "")
+                    .. (m.unsure and ns.T(", may not be tameable") or "")
             end
-            return ability .. " " .. m.rank .. ": " .. m.name .. " (" .. m.family .. " " .. Levels(m) .. ")" .. Place(m)
+            return Skill(ability) .. " " .. m.rank .. ": " .. m.name .. " (" .. FamilyName(m.family) .. " " .. Levels(m) .. ")" .. Place(m)
         end),
     }
 end
@@ -1006,36 +1073,37 @@ local function SearchTank()
     local rows = {}
     for i, r in ipairs(ranked) do
         local bonus = {}
-        if r.mods.health ~= 1 then bonus[#bonus + 1] = Percent(r.mods.health) .. " health" end
-        if r.mods.armor ~= 1 then bonus[#bonus + 1] = Percent(r.mods.armor) .. " armor" end
-        local skill = ns.TANK_SKILLS[r.family] and (", " .. ns.TANK_SKILLS[r.family]) or ""
-        local how = r.mods.pets and ("; measured, " .. r.mods.pets .. " pets") or ""
-        local head = r.family .. " (" .. table.concat(bonus, ", ") .. skill .. how .. ")"
+        if r.mods.health ~= 1 then bonus[#bonus + 1] = ns.T("%s health", Percent(r.mods.health)) end
+        if r.mods.armor ~= 1 then bonus[#bonus + 1] = ns.T("%s armor", Percent(r.mods.armor)) end
+        local skill = ns.TANK_SKILLS[r.family] and (", " .. Skill(ns.TANK_SKILLS[r.family])) or ""
+        local how = r.mods.pets and ns.T("; measured, %d pets", r.mods.pets) or ""
+        local head = FamilyName(r.family) .. " (" .. table.concat(bonus, ", ") .. skill .. how .. ")"
         local m = best[r.family]
         if m then
             m.text = head .. ": " .. m.name .. " (" .. Levels(m) .. ")" .. Place(m)
             rows[i] = m
         else
-            rows[i] = { text = head .. ": none at your level", grey = true }
+            rows[i] = { text = ns.T("%s: none at your level", head), grey = true }
         end
     end
     if not next(measured) then
         return {
-            title = "tank families, toughest first (Classic numbers, not yet confirmed for Forever)",
+            title = ns.T("tank families, toughest first (Classic numbers, not yet confirmed for Forever)"),
             rows = rows,
-            note = "Fox, Bird of Prey and Core Hound are new in Forever; their bonuses are unknown."
-                .. " Every hunter's pets are measured and shared to work them out.",
+            note = ns.T("%s, %s and %s are new in Forever; their bonuses are unknown.",
+                    FamilyName("Fox"), FamilyName("Bird of Prey"), FamilyName("Core Hound"))
+                .. " " .. ns.T("Every hunter's pets are measured and shared to work them out."),
         }
     end
     local unknown = {}
     for _, f in ipairs({ "Fox", "Bird of Prey", "Core Hound" }) do
-        if not measured[f] then unknown[#unknown + 1] = f end
+        if not measured[f] then unknown[#unknown + 1] = FamilyName(f) end
     end
     return {
-        title = "tank families, toughest first (measured in Forever where shown, else Classic numbers)",
+        title = ns.T("tank families, toughest first (measured in Forever where shown, else Classic numbers)"),
         rows = rows,
-        note = "Measured from players' pets, shared in game." .. (#unknown > 0
-            and (" Not measured yet: " .. table.concat(unknown, ", ") .. ".") or ""),
+        note = ns.T("Measured from players' pets, shared in game.") .. (#unknown > 0
+            and (" " .. ns.T("Not measured yet: %s.", table.concat(unknown, ", "))) or ""),
     }
 end
 
@@ -1050,7 +1118,7 @@ end
 local function SearchUpgrades(limit)
     local ok, pet = ReadPet()
     if not ok then
-        return { error = "summon your pet first; upgrades are worked out from its spellbook." }
+        return { error = ns.T("summon your pet first; upgrades are worked out from its spellbook.") }
     end
     local level, here = UnitLevel("player") or 0, Here()
 
@@ -1084,18 +1152,18 @@ local function SearchUpgrades(limit)
             local rows = {}
             if now > 0 then
                 local o = ns.UpgradeOptions({ { ability, now } }, pet)[1]
-                rows[#rows + 1] = { text = ns.DescribeUpgrade(o) .. ": at Beast Training" }
+                rows[#rows + 1] = { text = ns.T("%s: at Beast Training", ns.DescribeUpgrade(o)) }
             end
             if top > now and options[1] then
-                rows[#rows + 1] = { text = ns.DescribeUpgrade(options[1]) .. ": at Beast Training", grey = true }
+                rows[#rows + 1] = { text = ns.T("%s: at Beast Training", ns.DescribeUpgrade(options[1])), grey = true }
             end
             train[ability] = { rows = rows, now = now > 0 }
         end
     end
 
-    local who = pet.name or "your pet"
+    local who = pet.name or ns.T("your pet")
     if not next(offers) and not next(train) then
-        return { error = "nothing at your level would teach " .. who .. " anything new." }
+        return { error = ns.T("nothing at your level would teach %s anything new.", who) }
     end
 
     local beasts = {}
@@ -1122,7 +1190,7 @@ local function SearchUpgrades(limit)
     local function Row(e, future)
         local m = Beast(e.npcId)
         return {
-            text = ns.DescribeUpgrade(e.o) .. ": " .. m.name .. " (" .. m.family .. " " .. Levels(m) .. ")" .. Place(m),
+            text = ns.DescribeUpgrade(e.o) .. ": " .. m.name .. " (" .. FamilyName(m.family) .. " " .. Levels(m) .. ")" .. Place(m),
             spot = m.spot, name = m.name, where = m.where, grey = future,
         }
     end
@@ -1179,18 +1247,18 @@ local function SearchUpgrades(limit)
     for _, g in ipairs(groups) do
         for _, row in ipairs(g.rows) do
             -- The window's Hide button: stop suggesting this skill for this pet.
-            row.ignore, row.ignoreTip = g.ability, "Don't suggest " .. g.ability .. " for " .. who
+            row.ignore, row.ignoreTip = g.ability, ns.T("Don't suggest %s for %s", Skill(g.ability), who)
             if #rows < limit then rows[#rows + 1] = row end
         end
     end
     return {
-        title = "best upgrades for " .. who .. " (pet level " .. (pet.level or "?") .. "), by skill, closest first",
+        title = ns.T("best upgrades for %s (pet level %s), by skill, closest first", who, pet.level or "?"),
         rows = rows,
         hidden = #IgnoredNames(pet) > 0, -- the window shows its Hidden button
-        note = "Greyed: " .. who .. " is too young to learn it yet."
-            .. (#IgnoredNames(pet) > 0 and (" Not suggested for " .. who .. ": " .. table.concat(IgnoredNames(pet), ", ")
-                .. " (/beastscout ignore).") or "")
-            .. (BeastScoutDB.trainer and "" or " Open Beast Training once so BeastScout knows what you can already teach."),
+        note = ns.T("Greyed: %s is too young to learn it yet.", who)
+            .. (#IgnoredNames(pet) > 0 and (" " .. ns.T("Not suggested for %s: %s (/beastscout ignore).",
+                who, table.concat(SkillLabels(IgnoredNames(pet)), ", "))) or "")
+            .. (BeastScoutDB.trainer and "" or (" " .. ns.T("Open Beast Training once so BeastScout knows what you can already teach."))),
     }
 end
 
@@ -1211,10 +1279,10 @@ end
 -- find zone. A beast whose upgrades all need an older pet is greyed.
 local function SearchZone(limit)
     local zone = ns.CurrentZoneName()
-    if not zone then return { error = "can't tell which zone you're in." } end
+    if not zone then return { error = ns.T("can't tell which zone you're in.") } end
     local pets = YourPets()
     if #pets == 0 then
-        return { error = "summon your pet first; upgrades are worked out from its spellbook.", noPet = true }
+        return { error = ns.T("summon your pet first; upgrades are worked out from its spellbook."), noPet = true }
     end
     local level, here = UnitLevel("player") or 0, Here()
     -- What each beast here offers each pet, and the best rank of each skill a
@@ -1255,12 +1323,12 @@ local function SearchZone(limit)
         end
         local parts = {}
         for _, text in ipairs(order) do
-            parts[#parts + 1] = text .. " for " .. table.concat(forPets[text], ", ")
+            parts[#parts + 1] = ns.T("%s for %s", text, table.concat(forPets[text], ", "))
         end
         if #parts > 0 then
             local m = Describe(npcId, here)
             found[#found + 1] = {
-                text = m.name .. " (" .. m.family .. " " .. Levels(m) .. ")"
+                text = m.name .. " (" .. FamilyName(m.family) .. " " .. Levels(m) .. ")"
                     .. (m.dist and (" " .. Yards(m.dist)) or "") .. ": " .. table.concat(parts, "; "),
                 spot = m.spot, name = m.name, where = m.where, grey = not now,
                 sortDist = m.sortDist or math.huge,
@@ -1269,7 +1337,7 @@ local function SearchZone(limit)
     end
     if #found == 0 then
         -- A normal answer, not an error: shown plainly, and the arrival list stays quiet.
-        return { title = "nothing in " .. zone .. " at your level would teach your pets anything new", rows = {}, none = true }
+        return { title = ns.T("nothing in %s at your level would teach your pets anything new", ZoneLabel(zone)), rows = {}, none = true }
     end
     table.sort(found, function(a, b)
         if a.grey ~= b.grey then return not a.grey end
@@ -1280,10 +1348,10 @@ local function SearchZone(limit)
     for i = total, limit + 1, -1 do found[i] = nil end
     return {
         -- Short enough not to wrap in the window (the long form ran into row 1).
-        title = "upgrades for your pets in " .. zone .. ", closest first"
-            .. (total > limit and (" (" .. limit .. " of " .. total .. ")") or ""),
+        title = ns.T("upgrades for your pets in %s, closest first", ZoneLabel(zone))
+            .. (total > limit and ns.T(" (%d of %d)", limit, total) or ""),
         rows = found,
-        note = "Greyed: your pets are too young for it yet.",
+        note = ns.T("Greyed: your pets are too young for it yet."),
     }
 end
 
@@ -1304,7 +1372,7 @@ function ns.WishCommand(rest)
         local ok = UnitExists("target") and ns.IsWildBeast("target")
         npcId = ok and ns.NpcIdFromGUID(UnitGUID("target"))
         if not npcId then
-            print(HEADER .. ": target a wild beast, or name one: /beastscout wish mystmane.")
+            print(HEADER .. ": " .. ns.T("target a wild beast, or name one: /beastscout wish mystmane."))
             return
         end
     else
@@ -1321,15 +1389,15 @@ function ns.WishCommand(rest)
         npcId = exact or (#matches == 1 and matches[1])
         if not npcId then
             if #matches == 0 then
-                print(HEADER .. ": no beast's name has \"" .. rest .. "\" in it.")
+                print(HEADER .. ": " .. ns.T("no beast's name has \"%s\" in it.", rest))
                 return
             end
             local names = {}
             for _, id in ipairs(matches) do names[#names + 1] = Field(id, "name") or "?" end
             table.sort(names)
             for i = #names, 6, -1 do names[i] = nil end
-            print(HEADER .. ": " .. #matches .. " beasts match \"" .. rest .. "\" (" .. table.concat(names, ", ")
-                .. (#matches > 5 and ", ..." or "") .. "); type more of the name.")
+            print(HEADER .. ": " .. ns.T("%d beasts match \"%s\" (%s); type more of the name.", #matches, rest,
+                table.concat(names, ", ") .. (#matches > 5 and ", ..." or "")))
             return
         end
     end
@@ -1337,11 +1405,11 @@ function ns.WishCommand(rest)
     local name = Field(npcId, "name") or (rest ~= "" and rest) or UnitName("target") or "?"
     if BeastScoutDB.wishlist[npcId] then
         BeastScoutDB.wishlist[npcId] = nil
-        print(HEADER .. ": took " .. name .. " off your wishlist.")
+        print(HEADER .. ": " .. ns.T("took %s off your wishlist.", name))
     else
         BeastScoutDB.wishlist[npcId] = name
-        print(HEADER .. ": added " .. name .. " to your wishlist. Its nameplate will ring the rare alert"
-            .. (ns.RareAlertOn() and "" or " (turned off: /beastscout alert)") .. ".")
+        print(HEADER .. ": " .. (ns.RareAlertOn() and ns.T("added %s to your wishlist. Its nameplate will ring the rare alert.", name)
+            or ns.T("added %s to your wishlist. Its nameplate will ring the rare alert (turned off: /beastscout alert).", name)))
     end
 end
 
@@ -1349,42 +1417,42 @@ local function SearchWishlist()
     local list, ids = BeastScoutDB.wishlist or {}, {}
     for id in pairs(list) do ids[#ids + 1] = id end
     if #ids == 0 then
-        return { error = "your wishlist is empty. Target a beast and type /beastscout wish, or /beastscout wish <name>." }
+        return { error = ns.T("your wishlist is empty. Target a beast and type /beastscout wish, or /beastscout wish <name>.") }
     end
     local here, rows = Here(), {}
     for _, id in ipairs(ids) do
         local m = Describe(id, here)
         if m.name == "?" then m.name = list[id] end
         rows[#rows + 1] = {
-            text = m.name .. " (" .. m.family .. " " .. Levels(m) .. ")" .. Place(m),
+            text = m.name .. " (" .. FamilyName(m.family) .. " " .. Levels(m) .. ")" .. Place(m),
             spot = m.spot, name = m.name, where = m.where, sortDist = m.sortDist or math.huge,
-            forget = function() BeastScoutDB.wishlist[id] = nil end, forgetTip = "Take it off your wishlist",
+            forget = function() BeastScoutDB.wishlist[id] = nil end, forgetTip = ns.T("Take it off your wishlist"),
         }
     end
     table.sort(rows, function(a, b)
         if a.sortDist ~= b.sortDist then return a.sortDist < b.sortDist end
         return a.name < b.name
     end)
-    return { title = "your wishlist, closest first", rows = rows,
-        note = "Their nameplates ring the rare alert. /beastscout wish <name> adds or removes one." }
+    return { title = ns.T("your wishlist, closest first"), rows = rows,
+        note = ns.T("Their nameplates ring the rare alert. /beastscout wish <name> adds or removes one.") }
 end
 
 -- Vendors you've visited that sell food your summoned pet eats, closest
 -- first (Food.lua remembers them when you open their window).
 local function SearchFood(limit)
     if not UnitExists("pet") then
-        return { error = "summon your pet first; BeastScout asks the game what it eats." }
+        return { error = ns.T("summon your pet first; BeastScout asks the game what it eats.") }
     end
     local vendors, here, rows = BeastScoutDB.vendors or {}, Here(), {}
     local who = UnitName("pet")
-    if ns.IsSecret(who) or type(who) ~= "string" then who = "your pet" end
+    if ns.IsSecret(who) or type(who) ~= "string" then who = ns.T("your pet") end
     if not next(vendors) then
-        return { error = "no food vendors yet. BeastScout remembers each vendor's food when you open their window." }
+        return { error = ns.T("no food vendors yet. BeastScout remembers each vendor's food when you open their window.") }
     end
     for _, v in pairs(vendors) do
         local foods = ns.VendorFoodForPet(v)
         if foods == nil then
-            return { error = "the game won't say what " .. who .. " eats right now; try again in a moment." }
+            return { error = ns.T("the game won't say what %s eats right now; try again in a moment.", who) }
         end
         if #foods > 0 and v.spot then
             table.sort(foods)
@@ -1392,18 +1460,18 @@ local function SearchFood(limit)
             local more = #foods - 5
             if more > 0 then
                 for i = #foods, 6, -1 do foods[i] = nil end
-                foods[#foods] = foods[#foods] .. " and " .. more .. " more"
+                foods[#foods] = ns.T("%s and %d more", foods[#foods], more)
             end
             local _, dist = Nearest({ v.spot }, here)
             local far = dist or (here and here.zone == v.spot[1] and SAME_ZONE_GUESS) or math.huge
             rows[#rows + 1] = {
-                text = v.name .. ", " .. v.spot[1] .. (dist and (" " .. Yards(dist)) or "") .. ": " .. table.concat(foods, ", "),
-                spot = v.spot, name = v.name, where = v.spot[1], sortDist = far,
+                text = v.name .. ", " .. ZoneLabel(v.spot[1]) .. (dist and (" " .. Yards(dist)) or "") .. ": " .. table.concat(foods, ", "),
+                spot = v.spot, name = v.name, where = ZoneLabel(v.spot[1]), sortDist = far,
             }
         end
     end
     if #rows == 0 then
-        return { error = "none of the vendors you've visited sells food " .. who .. " eats." }
+        return { error = ns.T("none of the vendors you've visited sells food %s eats.", who) }
     end
     table.sort(rows, function(a, b)
         if a.sortDist ~= b.sortDist then return a.sortDist < b.sortDist end
@@ -1412,10 +1480,10 @@ local function SearchFood(limit)
     local total = #rows
     for i = total, limit + 1, -1 do rows[i] = nil end
     return {
-        title = "food for " .. who .. ", from vendors you've visited, closest first"
-            .. (total > limit and (" (" .. limit .. " of " .. total .. ")") or ""),
+        title = ns.T("food for %s, from vendors you've visited, closest first", who)
+            .. (total > limit and ns.T(" (%d of %d)", limit, total) or ""),
         rows = rows,
-        note = "Vendors are added when you open their window.",
+        note = ns.T("Vendors are added when you open their window."),
     }
 end
 
@@ -1426,7 +1494,7 @@ local function SearchStats()
     for family in pairs(stats) do families[#families + 1] = family end
     table.sort(families)
     if #families == 0 then
-        return { error = "no pet measurements yet. They're taken whenever your pet is out of combat." }
+        return { error = ns.T("no pet measurements yet. They're taken whenever your pet is out of combat.") }
     end
     local rows = {}
     for _, family in ipairs(families) do
@@ -1435,15 +1503,16 @@ local function SearchStats()
         table.sort(levels)
         for _, lvl in ipairs(levels) do
             local s = stats[family][lvl]
-            rows[#rows + 1] = { text = family .. " level " .. lvl .. ": " .. (s.health or "?") .. " health, "
-                .. (s.armor or "?") .. " armor" .. (s.name and (" (" .. s.name .. ")") or ""),
-                forget = function() ns.ForgetPetStat(family, lvl) end, forgetTip = "Forget this measurement" }
+            rows[#rows + 1] = { text = ns.T("%s level %s: %s health, %s armor", FamilyName(family), lvl, s.health or "?", s.armor or "?")
+                .. (s.name and (" (" .. s.name .. ")") or ""),
+                forget = function() ns.ForgetPetStat(family, lvl) end, forgetTip = ns.T("Forget this measurement") }
         end
     end
     local heard = ns.SharedStats and #ns.SharedStats() or 0
-    return { title = "measured pet stats (lowest seen, so buffs don't count)", rows = rows,
-        note = "Shared with other hunters to work out Forever's family bonuses for find tank"
-            .. (heard > 0 and (" (" .. heard .. " readings heard from other players)") or "") .. "." }
+    return { title = ns.T("measured pet stats (lowest seen, so buffs don't count)"), rows = rows,
+        note = heard > 0
+            and ns.T("Shared with other hunters to work out Forever's family bonuses for find tank (%d readings heard from other players).", heard)
+            or ns.T("Shared with other hunters to work out Forever's family bonuses for find tank.") }
 end
 
 -- Every pet BeastScout remembers, with its skills; Remove forgets one (a pet
@@ -1453,24 +1522,24 @@ local function SearchPets()
     for key in pairs(pets) do keys[#keys + 1] = key end
     table.sort(keys)
     if #keys == 0 then
-        return { error = "no pets remembered yet. Summon each of your pets once." }
+        return { error = ns.T("no pets remembered yet. Summon each of your pets once.") }
     end
     local rows = {}
     for _, key in ipairs(keys) do
         local p = pets[key]
         local skills = {}
-        for ability, rank in pairs(p.known or {}) do skills[#skills + 1] = ability .. " " .. rank end
+        for ability, rank in pairs(p.known or {}) do skills[#skills + 1] = Skill(ability) .. " " .. rank end
         table.sort(skills)
         rows[#rows + 1] = {
-            text = p.name .. " (" .. p.family .. " " .. (p.level or "?") .. "): "
-                .. (#skills > 0 and table.concat(skills, ", ") or "no skills yet"),
-            forget = function() BeastScoutDB.pets[key] = nil end, forgetTip = "Forget this pet",
+            text = p.name .. " (" .. FamilyName(p.family) .. " " .. (p.level or "?") .. "): "
+                .. (#skills > 0 and table.concat(skills, ", ") or ns.T("no skills yet")),
+            forget = function() BeastScoutDB.pets[key] = nil end, forgetTip = ns.T("Forget this pet"),
         }
     end
     return {
-        title = "your pets, as last seen",
+        title = ns.T("your pets, as last seen"),
         rows = rows,
-        note = "Summon a pet once to update it. Upgrade lines in beast tooltips cover all of these.",
+        note = ns.T("Summon a pet once to update it. Upgrade lines in beast tooltips cover all of these."),
     }
 end
 
@@ -1516,11 +1585,11 @@ end
 function ns.ForgetRow(index)
     local row = results[tonumber(index) or 0]
     if not (row and row.forget) then
-        print(HEADER .. ": run /beastscout stats first, then /beastscout forget <number>.")
+        print(HEADER .. ": " .. ns.T("run /beastscout stats first, then /beastscout forget <number>."))
         return
     end
     row.forget()
-    print(HEADER .. ": forgot " .. row.text .. ".")
+    print(HEADER .. ": " .. ns.T("forgot %s.", row.text))
 end
 
 -- Chat output: /beastscout find ...
@@ -1538,7 +1607,7 @@ function ns.PrintResult(result, footer)
     print(HEADER .. ": " .. result.title .. ":")
     local anySpot = false
     for i, row in ipairs(result.rows) do
-        local link = row.spot and (" |cff71d5ff|H" .. LINK .. i .. "|h[Waypoint]|h|r") or ""
+        local link = row.spot and (" |cff71d5ff|H" .. LINK .. i .. "|h[" .. ns.T("Waypoint") .. "]|h|r") or ""
         anySpot = anySpot or row.spot ~= nil
         print("  " .. i .. ". " .. (row.grey and GREY or "") .. row.text .. (row.grey and "|r" or "") .. link)
     end
@@ -1547,7 +1616,7 @@ function ns.PrintResult(result, footer)
         return
     end
     if result.note then print(GREY .. "  " .. result.note .. "|r") end
-    if anySpot then print(GREY .. "  Click [Waypoint] or type /beastscout way <number>.|r") end
+    if anySpot then print(GREY .. "  " .. ns.T("Click [Waypoint] or type /beastscout way <number>.") .. "|r") end
 end
 
 function ns.Find(query)
@@ -1579,7 +1648,7 @@ function ns.AnnounceZoneUpgrades()
     if result.noPet then return end -- try again once a pet has been out
     zonesAnnounced[zone], BeastScoutDB.lastZoneAlert = true, zone
     if result.error or result.none then return end
-    ns.PrintResult(result, "Greyed: too young yet. /beastscout zone auto turns this off.")
+    ns.PrintResult(result, ns.T("Greyed: too young yet. /beastscout zone auto turns this off."))
 end
 
 function ns.FindTank() ns.Find("tank") end
@@ -1726,8 +1795,8 @@ end
 local function SkillList(options)
     local parts = {}
     for i, o in ipairs(options) do
-        parts[i] = o.ability .. " " .. o.rank
-            .. (o.cost and (o.cost == 0 and " (free)" or " (" .. o.cost .. " TP)") or "")
+        local skill = Skill(o.ability) .. " " .. o.rank
+        parts[i] = o.cost and (o.cost == 0 and ns.T("%s (free)", skill) or ns.T("%s (%s TP)", skill, o.cost)) or skill
     end
     return table.concat(parts, ", ")
 end
@@ -1743,11 +1812,11 @@ local function AddPetSpeed(tooltip, pet)
     local text
     if base then
         text = string.format("%.1f", base)
-        if live and math.abs(live - base) >= 0.05 then text = text .. string.format(" (%.2f now)", live) end
+        if live and math.abs(live - base) >= 0.05 then text = ns.T("%s (%.2f now)", text, live) end
     elseif live then
-        text = string.format("%.2f now", live)
+        text = ns.T("%.2f now", live)
     end
-    if text then tooltip:AddDoubleLine("Attack speed", text, 1, 1, 1, 1, 1, 1) end
+    if text then tooltip:AddDoubleLine(ns.T("Attack speed"), text, 1, 1, 1, 1, 1, 1) end
 end
 
 -- What it eats, with the kinds you carry food for in green.
@@ -1760,29 +1829,30 @@ local function AddPetDiet(tooltip, family)
     if #kinds == 0 then return end
     local ok, have = pcall(ns.DietFood, family, kinds)
     for i, kind in ipairs(kinds) do
-        if ok and have[kind] then kinds[i] = ns.UPGRADE_COLOR .. kind .. "|r" end
+        local shown = ns.DietLabel(kind)
+        kinds[i] = (ok and have[kind]) and (ns.UPGRADE_COLOR .. shown .. "|r") or shown
     end
-    tooltip:AddDoubleLine("Eats", table.concat(kinds, ", "), 1, 1, 1, 1, 1, 1)
+    tooltip:AddDoubleLine(ns.T("Eats"), table.concat(kinds, ", "), 1, 1, 1, 1, 1, 1)
 end
 
 local function AddPetTraining(tooltip, pet)
     if not BeastScoutDB.trainer then
-        tooltip:AddLine(GREY .. "Open Beast Training once to see here what it can train.|r", nil, nil, nil, true)
+        tooltip:AddLine(GREY .. ns.T("Open Beast Training once to see here what it can train.") .. "|r", nil, nil, nil, true)
         return
     end
     local now, later = ns.TrainOptions(pet, (TrainingPoints()))
     if #now > 0 then
-        tooltip:AddLine(ns.UPGRADE_COLOR .. "Can train: " .. SkillList(now) .. "|r", nil, nil, nil, true)
+        tooltip:AddLine(ns.UPGRADE_COLOR .. ns.T("Can train: %s", SkillList(now)) .. "|r", nil, nil, nil, true)
     end
     if #later > 0 then
-        tooltip:AddLine(GREY .. "Not enough training points: " .. SkillList(later) .. "|r", nil, nil, nil, true)
+        tooltip:AddLine(GREY .. ns.T("Not enough training points: %s", SkillList(later)) .. "|r", nil, nil, nil, true)
     end
 end
 
 local function AddPetTames(tooltip, pet)
     local options = ns.TameOptions(pet)
     if #options > 0 then
-        tooltip:AddLine("Could learn from a tame: " .. SkillList(options), 1, 1, 1, true)
+        tooltip:AddLine(ns.T("Could learn from a tame: %s", SkillList(options)), 1, 1, 1, true)
     end
 end
 
@@ -1794,7 +1864,7 @@ function ns.AddPetLines(tooltip)
     local Shows = ns.TooltipShows
     if not (Shows("pet") or Shows("petSpeed") or Shows("petDiet") or Shows("petTrain") or Shows("petTame")) then return end
     local family = ns.FamilyOf("pet")
-    tooltip:AddLine(HEADER .. " your pet" .. (family and (" (" .. family .. ")") or ""))
+    tooltip:AddLine(HEADER .. " " .. ns.T("your pet") .. (family and (" (" .. FamilyName(family) .. ")") or ""))
     local ok, pet = ReadPet()
     if not ok then pet = nil end
     local function Part(key, add, ...)
@@ -1817,25 +1887,27 @@ end
 -- Loyalty, happiness and training points.
 function AddPetStatus(tooltip)
     local loyalty, loyaltyLevel = Loyalty()
-    local loyaltyText = loyalty and (loyalty .. (loyaltyLevel and (" (" .. loyaltyLevel .. " of 6)") or ""))
-    tooltip:AddDoubleLine("Loyalty", loyaltyText or GREY .. "unknown|r", 1, 1, 1, 1, 1, 1)
+    -- The game's own loyalty name, or one of LOYALTY (English, translated).
+    local loyaltyText = loyalty and (loyaltyLevel and ns.T("%s (%s of 6)", ns.T(loyalty), loyaltyLevel) or ns.T(loyalty))
+    tooltip:AddDoubleLine(ns.T("Loyalty"), loyaltyText or (GREY .. ns.T("unknown") .. "|r"), 1, 1, 1, 1, 1, 1)
 
     local happiness, rate = Happiness()
     if happiness then
         -- Loyalty only grows while the pet is happy.
-        local trend = rate and (rate > 0 and " (loyalty rising)" or rate < 0 and " (loyalty dropping)") or ""
+        local mood = ns.T(happiness)
+        local text = rate and (rate > 0 and ns.T("%s (loyalty rising)", mood) or rate < 0 and ns.T("%s (loyalty dropping)", mood)) or mood
         local r, g = happiness == "Happy" and 0.4 or 1, happiness == "Unhappy" and 0.3 or 1
-        tooltip:AddDoubleLine("Happiness", happiness .. trend, 1, 1, 1, r, g, 0.4)
+        tooltip:AddDoubleLine(ns.T("Happiness"), text, 1, 1, 1, r, g, 0.4)
     end
 
     local available, total = TrainingPoints()
     if total then
         -- Total = pet level x (loyalty - 1), confirmed in game (level 10
         -- Unruly = 10). Only show the next step when the numbers fit it.
-        local petLevel, next = UnitLevel("pet"), ""
+        local petLevel, text = UnitLevel("pet"), ns.T("%s free of %s", available, total)
         if loyaltyLevel and loyaltyLevel < #LOYALTY and petLevel and total == petLevel * (loyaltyLevel - 1) then
-            next = " (" .. petLevel * loyaltyLevel .. " at " .. LOYALTY[loyaltyLevel + 1] .. ")"
+            text = ns.T("%s free of %s (%s at %s)", available, total, petLevel * loyaltyLevel, ns.T(LOYALTY[loyaltyLevel + 1]))
         end
-        tooltip:AddDoubleLine("Training points", available .. " free of " .. total .. next, 1, 1, 1, 1, 1, 1)
+        tooltip:AddDoubleLine(ns.T("Training points"), text, 1, 1, 1, 1, 1, 1)
     end
 end

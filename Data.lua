@@ -132,7 +132,7 @@ end
 -- "Hunters like you have now shared skills and speeds for 54 beasts (5 the
 -- Handbook never had), plus spawn points for 58 more", leaving out zeros.
 function ns.CoverageText(c)
-    return "Hunters like you have now shared skills and speeds for " .. c.ours .. " beasts"
-        .. (c.new > 0 and (" (" .. c.new .. " the Handbook never had)") or "")
-        .. (c.spotsOnly > 0 and (", plus spawn points for " .. c.spotsOnly .. " more") or "")
+    return ns.T("Hunters like you have now shared skills and speeds for %s beasts", tostring(c.ours))
+        .. (c.new > 0 and ns.T(" (%s the Handbook never had)", tostring(c.new)) or "")
+        .. (c.spotsOnly > 0 and ns.T(", plus spawn points for %s more", tostring(c.spotsOnly)) or "")
 end

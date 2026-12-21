@@ -8,7 +8,9 @@ local unpack = unpack or table.unpack
 -- Lines we add, so Beast Lore reading can skip them.
 function ns.IsOwnLine(text)
     if type(text) ~= "string" then return false end
+    local speed, teaches = ns.T("Attack speed"), ns.T("Teaches")
     return text:find("^Attack speed") ~= nil or text:find("^Teaches") ~= nil
+        or text:sub(1, #speed) == speed or text:sub(1, #teaches) == teaches
         or text:find("^|cffabd473BeastScout") ~= nil or text:find("^|cff9d9d9d") ~= nil
         or text:find("^" .. ns.UPGRADE_COLOR) ~= nil
 end
@@ -20,16 +22,18 @@ local ROMAN = { "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X" }
 -- Where a value came from, e.g. "(you, tamed)", "(Faster Attack V, players, tamed x3)".
 local function SourceLabel(layer, record, sourceField, note)
     local how = sourceField and SOURCE_WORDS[record[sourceField] or ""]
+    how = how and ns.T(how)
     local text
     if layer == "mine" then
-        text = how and ("you, " .. how) or "you"
+        text = how and ns.T("you, %s", how) or ns.T("you")
     elseif layer == "guild" and sourceField and record[sourceField:gsub("Source$", "PassedOn")] then
-        text = "shared, passed on"
+        text = ns.T("shared, passed on")
     elseif layer == "community" or layer == "guild" then
         local reports = record[(sourceField or ""):gsub("Source$", "Reports")]
-        text = (layer == "guild" and "shared" or "players") .. (how and (", " .. how .. " x" .. (reports or 1)) or "")
+        local who = layer == "guild" and ns.T("shared") or ns.T("players")
+        text = how and ns.T("%s, %s x%d", who, how, reports or 1) or who
     else
-        text = "Handbook"
+        text = ns.T("Handbook")
     end
     return GREY .. " (" .. (note and (note .. ", ") or "") .. text .. ")|r"
 end
@@ -56,11 +60,11 @@ function ns.SpeedOf(r)
     local name, rank = PassiveOf(r)
     local speed = name and ns.PASSIVE_SPEED[name][rank]
     if speed and ns.CONFIRMED_SPEED[name] and ns.CONFIRMED_SPEED[name][rank] then
-        return speed, TRUST[r.teachesSource] or 2, "teachesSource", name .. " " .. (ROMAN[rank] or rank)
+        return speed, TRUST[r.teachesSource] or 2, "teachesSource", ns.AbilityLabel(name) .. " " .. (ROMAN[rank] or rank)
     end
     if r.speed and r.speedSource == "tame" then return r.speed, r.speedPassedOn and 2.5 or 3, "speedSource" end
     if speed then
-        return speed, TRUST[r.teachesSource] or 2, "teachesSource", name .. " " .. (ROMAN[rank] or rank)
+        return speed, TRUST[r.teachesSource] or 2, "teachesSource", ns.AbilityLabel(name) .. " " .. (ROMAN[rank] or rank)
     end
     if r.speed and r.speedSource ~= "seen" then return r.speed, 2, "speedSource" end
 end
@@ -108,7 +112,7 @@ function ns.PetSpeed(npcId)
             listed = true
         end
     end
-    if listed then return ns.BASE_SPEED, GREY .. " (no attack speed skill)|r" end
+    if listed then return ns.BASE_SPEED, GREY .. " (" .. ns.T("no attack speed skill") .. ")|r" end
 end
 
 local function AddLines(tooltip, unit)
@@ -116,7 +120,8 @@ local function AddLines(tooltip, unit)
     if not ok then return end
     local npcId = ns.NpcIdFromGUID(UnitGUID(unit))
 
-    tooltip:AddLine(HEADER .. " " .. family .. (ns.OnWishlist(npcId) and (GREY .. " (on your wishlist)|r") or ""))
+    tooltip:AddLine(HEADER .. " " .. ns.FamilyLabel(family)
+        .. (ns.OnWishlist(npcId) and (GREY .. " (" .. ns.T("on your wishlist") .. ")|r") or ""))
 
     local Shows = ns.TooltipShows
     local speed, speedFrom = ns.PetSpeed(npcId)
@@ -124,17 +129,17 @@ local function AddLines(tooltip, unit)
         -- hidden in the settings
     elseif speed then
         -- Source goes on the left: long right-hand text got clipped in game.
-        tooltip:AddDoubleLine("Attack speed" .. speedFrom, string.format("%.1f", speed), 1, 1, 1, 1, 1, 1)
+        tooltip:AddDoubleLine(ns.T("Attack speed") .. speedFrom, string.format("%.1f", speed), 1, 1, 1, 1, 1, 1)
     else
-        tooltip:AddLine(GREY .. "Attack speed: unknown until someone tames one|r")
+        tooltip:AddLine(GREY .. ns.T("Attack speed: unknown until someone tames one") .. "|r")
     end
 
     local teaches, teachesFrom = ns.Lookup(npcId, ns.TeachesOf)
     if teaches and #teaches > 0 then
         local parts = {}
-        for _, t in ipairs(teaches) do parts[#parts + 1] = t[1] .. " " .. t[2] end
+        for _, t in ipairs(teaches) do parts[#parts + 1] = ns.AbilityLabel(t[1]) .. " " .. t[2] end
         if Shows("teaches") then
-            tooltip:AddDoubleLine("Teaches" .. teachesFrom, table.concat(parts, ", "), 1, 1, 1, 0.4, 1, 0.4)
+            tooltip:AddDoubleLine(ns.T("Teaches") .. teachesFrom, table.concat(parts, ", "), 1, 1, 1, 0.4, 1, 0.4)
         end
 
         -- Your summoned pet and every pet you've had out.
@@ -147,10 +152,11 @@ local function AddLines(tooltip, unit)
     if info then
         local parts = {}
         for _, a in ipairs(info.abilities) do
-            parts[#parts + 1] = a[2] > 1 and (a[1] .. " (" .. a[2] .. ")") or a[1]
+            local name = ns.AbilityLabel(a[1])
+            parts[#parts + 1] = a[2] > 1 and (name .. " (" .. a[2] .. ")") or name
         end
         if Shows("family") then
-            tooltip:AddLine(GREY .. "Family: " .. table.concat(parts, ", ") .. "|r", nil, nil, nil, true)
+            tooltip:AddLine(GREY .. ns.T("Family: %s", table.concat(parts, ", ")) .. "|r", nil, nil, nil, true)
         end
         -- Diet kinds you have food for in green, then that food.
         local kinds = {}
@@ -158,16 +164,17 @@ local function AddLines(tooltip, unit)
         local ok, have, food = false, nil, nil
         if Shows("diet") or Shows("food") then ok, have, food = pcall(ns.DietFood, family, kinds) end
         if not ok then have, food = {}, {} end
+        local shownKinds = {}
         for i, kind in ipairs(kinds) do
-            if have[kind] then kinds[i] = FOOD_GREEN .. kind .. "|r" .. GREY end
+            shownKinds[i] = have[kind] and (FOOD_GREEN .. ns.DietLabel(kind) .. "|r" .. GREY) or ns.DietLabel(kind)
         end
         if Shows("diet") then
-            tooltip:AddLine(GREY .. "Diet: " .. table.concat(kinds, ", ") .. "|r", nil, nil, nil, true)
+            tooltip:AddLine(GREY .. ns.T("Diet: %s", table.concat(shownKinds, ", ")) .. "|r", nil, nil, nil, true)
         end
         if #food > 0 and Shows("food") then
             local shown = { unpack(food, 1, math.min(#food, 3)) }
-            local more = #food > 3 and (" and " .. (#food - 3) .. " more") or ""
-            tooltip:AddLine(GREY .. "Food in your bags: " .. FOOD_GREEN .. table.concat(shown, ", ") .. "|r"
+            local more = #food > 3 and ns.T(" and %d more", #food - 3) or ""
+            tooltip:AddLine(GREY .. ns.T("Food in your bags:") .. " " .. FOOD_GREEN .. table.concat(shown, ", ") .. "|r"
                 .. GREY .. more .. "|r", nil, nil, nil, true)
         end
     end
@@ -231,7 +238,7 @@ local SHARE_URL = "github.com/trevercomb/BeastScout/issues/new?template=observat
 function ns.ShowExport()
     local lines = ns.ExportLines()
     if #lines == 0 then
-        print(HEADER .. ": nothing to export yet. Target beasts out of combat, or tame one.")
+        print(HEADER .. ": " .. ns.T("nothing to export yet. Target beasts out of combat, or tame one."))
         return
     end
     if not exportFrame then
@@ -245,7 +252,7 @@ function ns.ShowExport()
         local title = Look.Text(f, "body", "GameFontNormal")
         title:SetPoint("TOPLEFT", 12, daylight and -12 or -10)
         if daylight then Look.Color(title, "TITLE") end
-        title:SetText("BeastScout export: press Ctrl+C to copy, then share it at")
+        title:SetText(ns.T("BeastScout export: press Ctrl+C to copy, then share it at"))
         -- Edit box so the address can be selected and copied too.
         local url = CreateFrame("EditBox", nil, f)
         url:SetPoint("TOPLEFT", 12, -28)
@@ -264,7 +271,7 @@ function ns.ShowExport()
         if daylight then Look.Color(privacy, "LABEL") end
         privacy:SetWidth(530)
         privacy:SetJustifyH("LEFT")
-        privacy:SetText("Private: your name isn't kept with your data, and the post is deleted once it's merged.")
+        privacy:SetText(ns.T("Private: your name isn't kept with your data, and the post is deleted once it's merged."))
         local close = Look.Close(f)
         if not daylight then close:SetPoint("TOPRIGHT", 2, 2) end
         local scroll = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
@@ -299,8 +306,7 @@ function ns.CheckInterface()
     local client = tonumber((select(4, GetBuildInfo())))
     if not client or client == BUILT_FOR or BeastScoutDB.warnedInterface == client then return false end
     BeastScoutDB.warnedInterface = client
-    print(HEADER .. ": this client is interface " .. client .. ", but BeastScout was built for " .. BUILT_FOR
-        .. ". Most things should still work; if anything looks off, check CurseForge for an update.")
+    print(HEADER .. ": " .. ns.T("this client is interface %d, but BeastScout was built for %d. Most things should still work; if anything looks off, check CurseForge for an update.", client, BUILT_FOR))
     return true
 end
 ns.BUILT_FOR = BUILT_FOR
@@ -312,6 +318,7 @@ f:SetScript("OnEvent", function(self, event, ...)
         if ... ~= ADDON then return end
         BeastScoutDB = BeastScoutDB or {}
         BeastScoutDB.npcs = BeastScoutDB.npcs or {}
+        ns.ApplyLanguage()
         ns.SplitPetSetting()
 
         -- Hunters only, unless BeastScoutDB.anyClass is set (no command or
@@ -351,34 +358,35 @@ SlashCmdList.BEASTSCOUT = function(msg)
         ns.ToggleSettings()
         return
     elseif msg == "minimap" then
-        print(HEADER .. ": minimap button " .. (ns.ToggleMinimapButton() and "shown" or "hidden") .. ".")
+        print(HEADER .. ": " .. (ns.ToggleMinimapButton() and ns.T("minimap button shown.") or ns.T("minimap button hidden.")))
         return
     elseif msg:find("^probe") then
         ns.ProbeNames(msg:sub(6))
         return
     elseif msg == "sharing" then
-        print(HEADER .. ": sharing with other BeastScout players " .. (ns.ToggleSharing() and "on" or "off") .. ".")
+        print(HEADER .. ": " .. (ns.ToggleSharing() and ns.T("sharing with other BeastScout players on.")
+            or ns.T("sharing with other BeastScout players off.")))
         return
     elseif msg == "alert test" then
         if ns.OnNameplate("target", true) == false then
-            print(HEADER .. ": target a wild beast first, then /beastscout alert test.")
+            print(HEADER .. ": " .. ns.T("target a wild beast first, then /beastscout alert test."))
         end
         return
     elseif msg == "alert" or msg == "rare alert" then
-        print(HEADER .. ": rare beast alert " .. (ns.ToggleRareAlert() and "on" or "off") .. ".")
+        print(HEADER .. ": " .. (ns.ToggleRareAlert() and ns.T("rare beast alert on.") or ns.T("rare beast alert off.")))
         return
     elseif msg == "channeltest" then
         ns.ProbeChannel()
         return
     elseif msg == "share" then
         local n = ns.ShareAll(true)
-        print(HEADER .. ": " .. (n > 0 and ("sending " .. n .. " beasts, about one a second.")
-            or ns.SharingOn() and "nothing to send yet, or nobody to send it to."
-            or "sharing is off (/beastscout sharing)."))
+        print(HEADER .. ": " .. (n > 0 and ns.T("sending %d beasts, about one a second.", n)
+            or ns.SharingOn() and ns.T("nothing to send yet, or nobody to send it to.")
+            or ns.T("sharing is off (/beastscout sharing).")))
         return
     elseif msg == "forget shared" or msg == "forget guild" then
         ns.ForgetGuildData()
-        print(HEADER .. ": forgot what other players shared.")
+        print(HEADER .. ": " .. ns.T("forgot what other players shared."))
         return
     elseif msg == "vendors" or msg == "food vendors" then
         ns.Find("food")
@@ -408,8 +416,9 @@ SlashCmdList.BEASTSCOUT = function(msg)
         ns.Find("zone")
         return
     elseif msg == "zone auto" then
-        print(HEADER .. ": beasts that would upgrade your pets " .. (ns.ToggleZoneAlert() and "are" or "aren't")
-            .. " listed when you arrive in a zone.")
+        print(HEADER .. ": " .. (ns.ToggleZoneAlert()
+            and ns.T("beasts that would upgrade your pets are listed when you arrive in a zone.")
+            or ns.T("beasts that would upgrade your pets aren't listed when you arrive in a zone.")))
         return
     elseif msg:find("^way") then
         ns.WayCommand(msg:sub(4))
@@ -419,12 +428,12 @@ SlashCmdList.BEASTSCOUT = function(msg)
         return
     elseif msg == "debug" then
         BeastScoutDB.debug = not BeastScoutDB.debug
-        print(HEADER .. ": debug " .. (BeastScoutDB.debug and "on" or "off") .. ".")
+        print(HEADER .. ": " .. (BeastScoutDB.debug and ns.T("debug on.") or ns.T("debug off.")))
         return
     elseif msg == "pet" then
         -- What BeastScout can read from your current pet, for checking tames.
         if not UnitExists("pet") then
-            print(HEADER .. ": no pet out.")
+            print(HEADER .. ": " .. ns.T("no pet out."))
             return
         end
         -- Reading it also corrects a fresh tame whose rank has since changed.
@@ -448,32 +457,37 @@ SlashCmdList.BEASTSCOUT = function(msg)
         -- falls through to the status and command list below
     elseif msg == "reset" then
         wipe(BeastScoutDB.npcs)
-        print(HEADER .. ": cleared your recorded beasts.")
+        print(HEADER .. ": " .. ns.T("cleared your recorded beasts."))
         return
     end
     local function Count(t) local n = 0 for _ in pairs(t) do n = n + 1 end return n end
     local cov = ns.Coverage()
-    print(HEADER .. ": " .. Count(BeastScoutDB.npcs) .. " beasts recorded by you, " .. Count(BeastScoutDB.guild or {})
-        .. " shared in game. Client interface: " .. select(4, GetBuildInfo()))
-    print("  " .. ns.CoverageText(cov) .. ". Every tame you share adds to it!")
+    print(HEADER .. ": " .. ns.T("%d beasts recorded by you, %d shared in game. Client interface: %s",
+        Count(BeastScoutDB.npcs), Count(BeastScoutDB.guild or {}), tostring(select(4, GetBuildInfo()))))
+    print("  " .. ns.T("%s. Every tame you share adds to it!", ns.CoverageText(cov)))
     print("  " .. ns.ShareStatus())
-    print("  /bs works as a short form of /beastscout for every command.")
-    print("  /beastscout - open the BeastScout window   /beastscout settings - every on/off in one window, tooltip lines too")
-    print("  /beastscout minimap - hide or show its minimap button (right-click it for settings)")
-    print("  /beastscout export - copy your observations   /beastscout reset - forget them")
-    print("  /beastscout find bite 2 - beasts that teach a skill (or a family, or a name), closest first   /beastscout way 1 - waypoint to one")
-    print("  /beastscout way Ashenvale 42.6 72.1 - waypoint from a guide's coordinates (way 42.6 72.1: your zone)   /beastscout way clear - remove it")
-    print("  /beastscout find tank - best tank families   /beastscout stats - your pets' measured health and armor")
-    print("  /beastscout zone - beasts here that would upgrade your pets   /beastscout zone auto - turn listing them on arrival "
-        .. (ns.ZoneAlertOn() and "off" or "on"))
-    print("  /beastscout find rares - rare tameable beasts seen   /beastscout alert - turn the rare beast alert (alert test: try it on your target) "
-        .. (ns.RareAlertOn() and "off" or "on"))
-    print("  /beastscout wish - add your target (or wish <name>) to your wishlist; its nameplate rings the rare alert   /beastscout wishlist - list them")
-    print("  /beastscout ignore cower - stop suggesting a skill for your summoned pet (again: bring it back)   /beastscout find hidden - all pets' hidden skills")
-    print("  /beastscout forget 2 - remove row 2 of the last stats or wishlist list (e.g. a pet you abandoned)")
-    print("  /beastscout sharing - turn in-game sharing " .. (ns.SharingOn() and "off" or "on")
-        .. "   /beastscout share - send everything you've recorded now")
-    print("  /beastscout forget shared - forget what other players shared")
-    print("  /beastscout vendors - vendors you've visited that sell food your pet eats (find food)   /beastscout food - check pet food: hover an item first, or add an item ID")
-    print("  /beastscout pet - what BeastScout reads from your pet   /beastscout debug - narrate tames in chat")
+    -- The command words stay as typed; only the explanations are translated.
+    local function Help(text) print("  " .. text) end
+    Help(ns.T("/bs works as a short form of /beastscout for every command."))
+    Help(ns.T("/beastscout - open the BeastScout window   /beastscout settings - every on/off in one window, tooltip lines too"))
+    Help(ns.T("/beastscout minimap - hide or show its minimap button (right-click it for settings)"))
+    Help(ns.T("/beastscout export - copy your observations   /beastscout reset - forget them"))
+    Help(ns.T("/beastscout find bite 2 - beasts that teach a skill (or a family, or a name), closest first   /beastscout way 1 - waypoint to one"))
+    Help(ns.T("/beastscout way Ashenvale 42.6 72.1 - waypoint from a guide's coordinates (way 42.6 72.1: your zone)   /beastscout way clear - remove it"))
+    Help(ns.T("/beastscout find tank - best tank families   /beastscout stats - your pets' measured health and armor"))
+    Help(ns.ZoneAlertOn()
+        and ns.T("/beastscout zone - beasts here that would upgrade your pets   /beastscout zone auto - turn listing them on arrival off")
+        or ns.T("/beastscout zone - beasts here that would upgrade your pets   /beastscout zone auto - turn listing them on arrival on"))
+    Help(ns.RareAlertOn()
+        and ns.T("/beastscout find rares - rare tameable beasts seen   /beastscout alert - turn the rare beast alert (alert test: try it on your target) off")
+        or ns.T("/beastscout find rares - rare tameable beasts seen   /beastscout alert - turn the rare beast alert (alert test: try it on your target) on"))
+    Help(ns.T("/beastscout wish - add your target (or wish <name>) to your wishlist; its nameplate rings the rare alert   /beastscout wishlist - list them"))
+    Help(ns.T("/beastscout ignore cower - stop suggesting a skill for your summoned pet (again: bring it back)   /beastscout find hidden - all pets' hidden skills"))
+    Help(ns.T("/beastscout forget 2 - remove row 2 of the last stats or wishlist list (e.g. a pet you abandoned)"))
+    Help(ns.SharingOn()
+        and ns.T("/beastscout sharing - turn in-game sharing off   /beastscout share - send everything you've recorded now")
+        or ns.T("/beastscout sharing - turn in-game sharing on   /beastscout share - send everything you've recorded now"))
+    Help(ns.T("/beastscout forget shared - forget what other players shared"))
+    Help(ns.T("/beastscout vendors - vendors you've visited that sell food your pet eats (find food)   /beastscout food - check pet food: hover an item first, or add an item ID"))
+    Help(ns.T("/beastscout pet - what BeastScout reads from your pet   /beastscout debug - narrate tames in chat"))
 end

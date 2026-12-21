@@ -88,7 +88,7 @@ end
 -- Load the addon in .toc order ---------------------------------------------------
 
 local ns = {}
-for _, file in ipairs({ "Data.lua", "Training.lua", "Locale.lua", "Community.lua", "PetStats.lua", "FoodKinds.lua", "Handbook.lua", "Collect.lua", "Advice.lua", "Food.lua", "Share.lua", "UI.lua", "Settings.lua", "BeastScout.lua" }) do
+for _, file in ipairs({ "L10n.lua", "Locales/ptBR.lua", "Data.lua", "Training.lua", "Locale.lua", "Community.lua", "PetStats.lua", "FoodKinds.lua", "Handbook.lua", "Collect.lua", "Advice.lua", "Food.lua", "Share.lua", "UI.lua", "Settings.lua", "BeastScout.lua" }) do
     local chunk = assert(loadfile(file))
     chunk("BeastScout", ns)
 end
@@ -2604,6 +2604,79 @@ do
 
     ns.QueueShare, units.pet, petSpells = realQueue, nil, {}
     BeastScoutDB.npcs, BeastScoutDB.tamedPets, BeastScoutDB.pets = saveNpcs, saveLinks, savePets
+end
+
+-- Translations ---------------------------------------------------------------------
+do
+    -- Every translation keeps its key's placeholders, in the same order.
+    local function Placeholders(text)
+        local out = {}
+        for p in text:gsub("%%%%", ""):gmatch("%%[%-%d%.]*[sdif]") do out[#out + 1] = p end
+        return table.concat(out, " ")
+    end
+    for code, strings in pairs(ns.LOCALES) do
+        local bad = {}
+        for key, text in pairs(strings) do
+            if type(text) ~= "string" or Placeholders(key) ~= Placeholders(text) then bad[#bad + 1] = key end
+        end
+        check("translations: " .. code .. " keeps every placeholder", #bad == 0, bad[1])
+    end
+
+    -- Every ns.T("...") text in the code has a Brazilian Portuguese translation.
+    local missing = {}
+    for _, file in ipairs({ "Advice.lua", "BeastScout.lua", "Collect.lua", "Data.lua", "Food.lua", "Settings.lua", "Share.lua", "UI.lua" }) do
+        local f = assert(io.open(file, "r"))
+        local code = f:read("*a")
+        f:close()
+        for key in code:gmatch('ns%.T%("(.-)"[,)]') do
+            key = key:gsub('\\"', '"')
+            if not ns.LOCALES.ptBR[key] then missing[#missing + 1] = file .. ": " .. key end
+        end
+    end
+    check("translations: ptBR has every ns.T text", #missing == 0, missing[1])
+
+    -- Settings labels and other English keys kept in tables.
+    local keys = {}
+    for _, s in ipairs(ns.SETTINGS) do
+        if s.heading then keys[#keys + 1] = s.heading end
+        if s.label then keys[#keys + 1] = s.label end
+        if s.tip then keys[#keys + 1] = s.tip end
+    end
+    for _, k in ipairs({ "Fastest", "Tank", "Upgrades for my pet", "This zone", "Wishlist", "Hidden skills",
+        "Beasts on your wishlist: their nameplate rings the rare alert.",
+        "Skills you've told BeastScout to stop suggesting, with Show to bring each back.",
+        "Game language", "tamed", "Beast Lore",
+        "Meat", "Fish", "Bread", "Cheese", "Fruit", "Fungus", "Raw Fish" }) do
+        keys[#keys + 1] = k
+    end
+    local untranslated
+    for _, k in ipairs(keys) do
+        if not ns.LOCALES.ptBR[k] then untranslated = k break end
+    end
+    check("translations: ptBR has the settings and list labels", untranslated == nil, untranslated)
+
+    -- Switching language: English by default, Portuguese when chosen, the
+    -- game's language when "auto".
+    local saveLang = BeastScoutDB.language
+    BeastScoutDB.language = "ptBR"
+    ns.ApplyLanguage()
+    check("translations: ptBR picked", ns.LANG == "ptBR" and ns.T("Attack speed") ~= "Attack speed")
+    check("translations: missing text falls back to English", ns.T("no such text %d", 3) == "no such text 3")
+    check("translations: own tooltip lines still recognised", ns.IsOwnLine(ns.T("Attack speed") .. " (x)"))
+    BeastScoutDB.language = "enUS"
+    ns.ApplyLanguage()
+    check("translations: English picked", ns.LANG == "enUS" and ns.T("Attack speed") == "Attack speed")
+    local realGetLocale = GetLocale
+    GetLocale = function() return "ptBR" end
+    BeastScoutDB.language = nil
+    ns.ApplyLanguage()
+    check("translations: auto follows the game", ns.LANG == "ptBR")
+    GetLocale = function() return "deDE" end
+    ns.ApplyLanguage()
+    check("translations: a game language without a translation shows English", ns.LANG == "enUS")
+    GetLocale = realGetLocale
+    BeastScoutDB.language = saveLang
+    ns.ApplyLanguage()
 end
 
 print = realPrint
