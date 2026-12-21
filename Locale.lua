@@ -72,6 +72,7 @@ local function WithoutRank(name)
     return bare ~= "" and bare or name
 end
 ns.WithoutRank = WithoutRank
+ns.SpellName = SpellName
 
 -- Every name an ability can appear under: its English key and the game's own
 -- name for it. Cached once every spell name has resolved (right after login

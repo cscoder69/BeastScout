@@ -22,7 +22,7 @@ local ROMAN = { "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X" }
 -- Where a value came from, e.g. "(you, tamed)", "(Faster Attack V, players, tamed x3)".
 local function SourceLabel(layer, record, sourceField, note)
     local how = sourceField and SOURCE_WORDS[record[sourceField] or ""]
-    how = how and ns.T(how)
+    how = how and (how == "Beast Lore" and ns.AbilityLabel(how) or ns.T(how))
     local text
     if layer == "mine" then
         text = how and ns.T("you, %s", how) or ns.T("you")

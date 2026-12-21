@@ -2645,7 +2645,7 @@ do
     for _, k in ipairs({ "Fastest", "Tank", "Upgrades for my pet", "This zone", "Wishlist", "Hidden skills",
         "Beasts on your wishlist: their nameplate rings the rare alert.",
         "Skills you've told BeastScout to stop suggesting, with Show to bring each back.",
-        "Game language", "tamed", "Beast Lore",
+        "Game language", "tamed",
         "Meat", "Fish", "Bread", "Cheese", "Fruit", "Fungus", "Raw Fish" }) do
         keys[#keys + 1] = k
     end
@@ -2671,6 +2671,15 @@ do
     BeastScoutDB.language = nil
     ns.ApplyLanguage()
     check("translations: auto follows the game", ns.LANG == "ptBR")
+    -- Skill names are the game's own, by spell ID, never our translation.
+    local realSpellInfo, realSpell, saveMood = GetSpellInfo, C_Spell, PET_HAPPINESS3
+    C_Spell, PET_HAPPINESS3 = nil, "Jogo feliz"
+    GetSpellInfo = function(id) return "Jogo" .. id .. " II" end
+    check("translations: a skill shows the game's name", ns.AbilityLabel("Bite") == "Jogo17253", ns.AbilityLabel("Bite"))
+    check("translations: so do Beast Lore and Beast Training",
+        ns.AbilityLabel("Beast Lore") == "Jogo1462" and ns.AbilityLabel("Beast Training") == "Jogo5149")
+    check("translations: and the pet's happiness", ns.GameText("PET_HAPPINESS3", "Happy") == "Jogo feliz")
+    GetSpellInfo, C_Spell, PET_HAPPINESS3 = realSpellInfo, realSpell, saveMood
     GetLocale = function() return "deDE" end
     ns.ApplyLanguage()
     check("translations: a game language without a translation shows English", ns.LANG == "enUS")

@@ -178,7 +178,7 @@ function ns.IgnoreCommand(rest)
     if rest == "" then
         local names = IgnoredNames(pet)
         if #names == 0 then
-            print(HEADER .. ": " .. ns.T("no skills ignored for %s. /beastscout ignore cower stops suggesting Cower for it.", pet.name))
+            print(HEADER .. ": " .. ns.T("no skills ignored for %s. /beastscout ignore cower stops suggesting %s for it.", pet.name, Skill("Cower")))
         else
             print(HEADER .. ": " .. ns.T("not suggested for %s: %s. /beastscout ignore <skill> again brings one back.",
                 pet.name, table.concat(SkillLabels(names), ", ")))
@@ -1152,10 +1152,10 @@ local function SearchUpgrades(limit)
             local rows = {}
             if now > 0 then
                 local o = ns.UpgradeOptions({ { ability, now } }, pet)[1]
-                rows[#rows + 1] = { text = ns.T("%s: at Beast Training", ns.DescribeUpgrade(o)) }
+                rows[#rows + 1] = { text = ns.T("%s: at %s", ns.DescribeUpgrade(o), Skill("Beast Training")) }
             end
             if top > now and options[1] then
-                rows[#rows + 1] = { text = ns.T("%s: at Beast Training", ns.DescribeUpgrade(options[1])), grey = true }
+                rows[#rows + 1] = { text = ns.T("%s: at %s", ns.DescribeUpgrade(options[1]), Skill("Beast Training")), grey = true }
             end
             train[ability] = { rows = rows, now = now > 0 }
         end
@@ -1258,7 +1258,7 @@ local function SearchUpgrades(limit)
         note = ns.T("Greyed: %s is too young to learn it yet.", who)
             .. (#IgnoredNames(pet) > 0 and (" " .. ns.T("Not suggested for %s: %s (/beastscout ignore).",
                 who, table.concat(SkillLabels(IgnoredNames(pet)), ", "))) or "")
-            .. (BeastScoutDB.trainer and "" or (" " .. ns.T("Open Beast Training once so BeastScout knows what you can already teach."))),
+            .. (BeastScoutDB.trainer and "" or (" " .. ns.T("Open %s once so BeastScout knows what you can already teach.", Skill("Beast Training")))),
     }
 end
 
@@ -1837,7 +1837,7 @@ end
 
 local function AddPetTraining(tooltip, pet)
     if not BeastScoutDB.trainer then
-        tooltip:AddLine(GREY .. ns.T("Open Beast Training once to see here what it can train.") .. "|r", nil, nil, nil, true)
+        tooltip:AddLine(GREY .. ns.T("Open %s once to see here what it can train.", Skill("Beast Training")) .. "|r", nil, nil, nil, true)
         return
     end
     local now, later = ns.TrainOptions(pet, (TrainingPoints()))
@@ -1895,6 +1895,9 @@ function AddPetStatus(tooltip)
     if happiness then
         -- Loyalty only grows while the pet is happy.
         local mood = ns.T(happiness)
+        for i, english in ipairs(HAPPINESS) do
+            if english == happiness then mood = ns.GameText("PET_HAPPINESS" .. i, english) end
+        end
         local text = rate and (rate > 0 and ns.T("%s (loyalty rising)", mood) or rate < 0 and ns.T("%s (loyalty dropping)", mood)) or mood
         local r, g = happiness == "Happy" and 0.4 or 1, happiness == "Unhappy" and 0.3 or 1
         tooltip:AddDoubleLine(ns.T("Happiness"), text, 1, 1, 1, r, g, 0.4)

@@ -66,15 +66,26 @@ local function GameSpeaksIt()
     return ns.LANG ~= "enUS" and GameLocale() == ns.LANG
 end
 
--- A skill's name in the chosen language: the game's own name for its spell,
--- else the English key ("Bite").
+-- Hunter spells named in BeastScout's text that aren't pet skills.
+local GAME_SPELLS = { ["Beast Lore"] = 1462, ["Beast Training"] = 5149 }
+
+-- A skill's or spell's name in the chosen language, always the game's own name
+-- for its spell ID (so it follows the game if that changes), else the English
+-- key ("Bite").
 function ns.AbilityLabel(english)
-    if english and GameSpeaksIt() and ns.AbilityNames then
-        for _, pair in ipairs(ns.AbilityNames()) do
-            if pair[2] == english and pair[1] ~= english then return pair[1] end
-        end
-    end
-    return english
+    if not (english and GameSpeaksIt()) then return english end
+    local training = ns.TRAINING and ns.TRAINING[english]
+    local id = training and training.spell or GAME_SPELLS[english]
+    local name = id and ns.SpellName(id)
+    return name and ns.WithoutRank(name) or english
+end
+
+-- A text the game keeps in a global string (PET_HAPPINESS3), when it speaks
+-- the chosen language; else our translation of the English text.
+function ns.GameText(global, english)
+    local text = GameSpeaksIt() and _G[global]
+    if type(text) == "string" and text ~= "" then return text end
+    return ns.T(english)
 end
 
 -- A family's name in the chosen language: the game's name, learned from the
