@@ -3,8 +3,8 @@
 -- author: p-fa6810c75531
     [1018] = { name="Highland Razormaw", family="Raptor", levelMin=27, levelMax=28, speed=2, speedSource="tame", teaches={ {"Savage Rend", 2} }, teachesSource="tame", spots={ {"Wetlands", 68.17, 37.27} }, zones={ "Wetlands" } }, -- passed on
     [3100] = { name="Elder Mottled Boar", family="Boar", levelMin=8, levelMax=9, speed=2, speedSource="tame", teaches={ {"Charge", 1} }, teachesSource="tame", spots={ {"Durotar", 44.09, 28.54} }, zones={ "Durotar" } }, -- passed on
-    [3246] = { name="Fleeting Plainstrider", family="Tallstrider", levelMin=12, levelMax=13, speed=2, speedSource="tame", teaches={ {"Cower", 1}, {"Dust Cloud", 1} }, teachesSource="tame", spots={ {"The Barrens", 57.82, 26.24} }, zones={ "The Barrens" } }, -- passed on
     [3415] = { name="Savannah Huntress", family="Cat", levelMin=11, levelMax=12, speed=1.5, speedSource="tame", teaches={ {"Faster Attack", 3} }, teachesSource="tame", spots={ {"The Barrens", 50.96, 19.96} }, zones={ "The Barrens" } }, -- passed on
+    [4127] = { name="Hecklefang Hyena", family="Hyena", levelMin=15, levelMax=15, speed=2, speedSource="tame", teaches={ {"Tendon Rip", 1} }, teachesSource="tame", spots={ {"The Barrens", 43.53, 20.98} }, zones={ "The Barrens" } },
     [4248] = { name="Pesterhide Hyena", family="Hyena", levelMin=26, levelMax=27, speed=2, speedSource="tame", teaches={ {"Tendon Rip", 2} }, teachesSource="tame", spots={ {"Thousand Needles", 48.84, 53.54} }, zones={ "Thousand Needles" } },
     [5425] = { name="Starving Blisterpaw", family="Hyena", levelMin=41, levelMax=42, speed=2, speedSource="tame", teaches={ {"Dash", 2} }, teachesSource="tame", spots={ {"Tanaris", 44.72, 24.54} }, zones={ "Tanaris" } },
     [263615] = { name="Krek the Noxious", family="Turtle", levelMin=42, levelMax=42, speed=2, speedSource="tame", teaches={ {"Bite", 6}, {"Shell Shield", 1} }, teachesSource="tame", spots={ {"Riverglades", 58.91, 30.21} }, zones={ "Riverglades" } },

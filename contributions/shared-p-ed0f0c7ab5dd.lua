@@ -11,5 +11,7 @@
     [4249] = { name="Pesterhide Snarler", family="Hyena", levelMin=28, levelMax=29, teaches={ {"Tendon Rip", 2} }, teachesSource="lore", spots={ {"Thousand Needles", 14.72, 32.91} }, zones={ "Thousand Needles" } },
     [255901] = { name="Sand Crawler", family="Crab", levelMin=36, levelMax=37, teaches={ {"Pinch", 3} }, teachesSource="lore", spots={ {"Riverglades", 64.07, 73.59} }, zones={ "Riverglades" } },
     [256807] = { name="Shore Crawler", family="Crab", levelMin=39, levelMax=40, teaches={ {"Pinch", 4} }, teachesSource="lore", spots={ {"Riverglades", 87.36, 39.23} }, zones={ "Riverglades" } },
+    [259055] = { name="Wildplains Huntress", family="Cat", levelMin=38, levelMax=39, speed=1.3, speedSource="tame", teaches={ {"Cower", 4}, {"Faster Attack", 5} }, teachesSource="tame", spots={ {"Riverglades", 61.14, 51.42} }, zones={ "Riverglades" } },
+    [263343] = { name="Low Plains Buzzard", family="Carrion Bird", levelMin=37, levelMax=38, speed=2, speedSource="tame", teaches={ {"Claw", 5} }, teachesSource="tame", spots={ {"Riverglades", 69.19, 49.14} }, zones={ "Riverglades" } },
     [271334] = { name="Maddened Rotclaw", family="Bear", levelMin=25, levelMax=26, teaches={ {"Swipe", 2} }, teachesSource="lore", spots={ {"Wetlands", 57.5, 44.78} }, zones={ "Wetlands" } },
     [276198] = { name="Shal'ma", family="Cat", levelMin=9, levelMax=9, speed=1.3, speedSource="tame", teaches={ {"Cower", 1}, {"Faster Attack", 5} }, teachesSource="tame", spots={ {"Durotar", 64.22, 96.26} }, zones={ "Durotar" } },

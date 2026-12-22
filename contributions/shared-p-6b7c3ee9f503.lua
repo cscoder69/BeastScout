@@ -13,3 +13,4 @@
     [5422] = { name="Scorpid Hunter", family="Scorpid", levelMin=40, levelMax=41, speed=2, speedSource="tame", teaches={ {"Claw", 6}, {"Scorpid Poison", 3} }, teachesSource="tame", spots={ {"Tanaris", 49.59, 28.47} }, zones={ "Tanaris" } },
     [5428] = { name="Roc", family="Carrion Bird", levelMin=41, levelMax=42, speed=2, speedSource="tame", teaches={ {"Dive", 2} }, teachesSource="tame", spots={ {"Tanaris", 51.05, 29.35} }, zones={ "Tanaris" } },
     [263343] = { name="Low Plains Buzzard", family="Carrion Bird", levelMin=37, levelMax=38, speed=2, speedSource="tame", teaches={ {"Claw", 5} }, teachesSource="tame", spots={ {"Riverglades", 63.3, 64.57} }, zones={ "Riverglades" } },
+    [270664] = { name="Venomweb Spitter", family="Spider", levelMin=37, levelMax=38, speed=2, speedSource="tame", teaches={ {"Web", 3} }, teachesSource="tame", spots={ {"Riverglades", 38.81, 58.74} }, zones={ "Riverglades" } },

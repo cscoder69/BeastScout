@@ -2,4 +2,3 @@
 -- Only beasts at least two players agreed on. Kept until that player reports again.
 -- author: p-b60fa10b251b
     [3127] = { name="Venomtail Scorpid", family="Scorpid", levelMin=9, levelMax=10, speed=2, speedSource="tame", teaches={ {"Claw", 2}, {"Scorpid Poison", 1} }, teachesSource="tame", spots={ {"Durotar", 39.33, 16.53} }, zones={ "Durotar" } },
-    [4127] = { name="Hecklefang Hyena", family="Hyena", levelMin=15, levelMax=16, speed=2, speedSource="tame", teaches={ {"Tendon Rip", 1} }, teachesSource="tame", spots={ {"The Barrens", 43.53, 20.98} }, zones={ "The Barrens" } }, -- passed on

@@ -11,6 +11,7 @@
     [1127] = { name="Jabalí del risco anciano", family="Boar", levelMin=7, levelMax=8, teaches={ {"Charge", 1} }, teachesSource="lore", spots={ {"Dun Morogh", 70.66, 51.92} }, zones={ "Dun Morogh" } },
     [1185] = { name="Rondadora de bosque", family="Spider", levelMin=17, levelMax=18, speed=2, speedSource="tame", teaches={ {"Bite", 3} }, teachesSource="tame", spots={ {"Loch Modan", 73.18, 35.43} }, zones={ "Loch Modan" } },
     [1189] = { name="Patriarca oso negro", family="Bear", levelMin=16, levelMax=17, speed=2, speedSource="tame", teaches={ {"Claw", 3} }, teachesSource="tame", spots={ {"Loch Modan", 62.95, 28.06} }, zones={ "Loch Modan" } },
+    [1191] = { name="Jabalí montés sarnoso", family="Boar", levelMin=14, levelMax=15, teaches={ {"Charge", 2} }, teachesSource="lore", spots={ {"Loch Modan", 65.45, 62.43} }, zones={ "Loch Modan" } },
     [1192] = { name="Jabalí montés mayor", family="Boar", levelMin=16, levelMax=17, speed=2, speedSource="tame", teaches={ {"Charge", 2} }, teachesSource="tame", spots={ {"Loch Modan", 62.49, 38.06} }, zones={ "Loch Modan" } },
     [1195] = { name="Rondadora del bosque", family="Spider", levelMin=10, levelMax=11, speed=2, speedSource="tame", teaches={ {"Bite", 2} }, teachesSource="tame", spots={ {"Loch Modan", 28.36, 57.26} }, zones={ "Loch Modan" } },
     [1400] = { name="Crocolisco de Los Humedales", family="Crocolisk", levelMin=23, levelMax=24, teaches={ {"Dismember", 1} }, teachesSource="lore", spots={ {"Wetlands", 21.85, 55.08} }, zones={ "Wetlands" } },
