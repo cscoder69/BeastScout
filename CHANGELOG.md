@@ -1,5 +1,13 @@
 # BeastScout changelog
 
+## 0.14.17
+
+- New from players' tames, and not in the Handbook: Old Rusthowl on Mount Hyjal (Bite 8, Faster Attack 5, Furious Howl 4: a 1.3 wolf), Wildplains Huntress in the Riverglades (Cower 4, Faster Attack 5: a 1.3 cat) and what Young Paletusk teaches (Charge 4).
+- Confirmed by players' tames: Ironbeak Hunter (Claw 7, Dive 3), Ridge Huntress (Cower 4), Mottled Drywallow Crocolisk (Bite 5), Leech Widow (Bite 4), Bjarn (Claw 2), Strigid Owl (Claw 1), Groddoc Thunderer (Thunderstomp 2), Silithid Creeper (Scorpid Poison 1) and Cloud Serpent (Lightning Breath 3).
+- New spawn points: Twilight Worg, Hungry Crocolisk, Coyote Prowler and Roosting Duskbat in the Riverglades, and Jungle Thunderer and Elder Saltwater Crocolisk in Stranglethorn Vale. More players confirmed 102 other beasts.
+- More food kinds shared by players: 112 foods bundled, 67 of them pinned to one kind (was 65).
+- Hunters like you have now shared skills and speeds for 277 beasts (29 the Handbook never had), plus spawn points for 72 more.
+
 ## 0.14.16
 
 - New on your own pet's tooltip, suggested by pnp on CurseForge: its attack speed (and its speed right now when a buff or a slow changes it), what it eats (green: you carry food for it), the skills it can train at its level with its free training points, the ones it needs more points for, and better ranks it could learn from a tame. Open Beast Training once so BeastScout knows what you can teach.
