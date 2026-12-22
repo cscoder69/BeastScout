@@ -3,6 +3,7 @@
 -- author: p-95476aca3b18
     [731] = { name="King Bangalash", family="Cat", levelMin=43, levelMax=43, speed=1.4, speedSource="tame", teaches={ {"Claw", 6}, {"Faster Attack", 4}, {"Prowl", 2} }, teachesSource="tame", spots={ {"Stranglethorn Vale", 38.39, 34.41} }, zones={ "Stranglethorn Vale" } },
     [772] = { name="Stranglethorn Tigress", family="Cat", levelMin=37, levelMax=38, speed=1.3, speedSource="tame", teaches={ {"Faster Attack", 5} }, teachesSource="tame", spots={ {"Stranglethorn Vale", 47.39, 29.03} }, zones={ "Stranglethorn Vale" } },
+    [1553] = { name="Greater Duskbat", family="Bat", levelMin=6, levelMax=7, speed=2, speedSource="tame", teaches={ {"Cower", 1} }, teachesSource="tame", spots={ {"Tirisfal Glades", 37.22, 48.08} }, zones={ "Tirisfal Glades" } }, -- passed on
     [2924] = { name="Silvermane Wolf", family="Wolf", levelMin=43, levelMax=44, speed=2, speedSource="tame", teaches={ {"Furious Howl", 3} }, teachesSource="tame", spots={ {"The Hinterlands", 27.72, 53.05} }, zones={ "The Hinterlands" } },
     [2926] = { name="Silvermane Stalker", family="Wolf", levelMin=47, levelMax=48, speed=2, speedSource="tame", teaches={ {"Dash", 2} }, teachesSource="tame", spots={ {"The Hinterlands", 68.23, 61.37} }, zones={ "The Hinterlands" } },
     [5268] = { name="Ironfur Bear", family="Bear", levelMin=41, levelMax=42, speed=2, speedSource="tame", teaches={ {"Claw", 6}, {"Swipe", 3} }, teachesSource="tame", spots={ {"Feralas", 55.26, 53.46} }, zones={ "Feralas" } },
