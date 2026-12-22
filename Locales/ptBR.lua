@@ -335,6 +335,7 @@ ns.LOCALES.ptBR = {
     [" (level %s)"] = " (nível %s)",
     ["test: %s"] = "teste: %s",
     ["%s. Not in the Hunter's Handbook, so it may not be tameable."] = "%s. Não está no Hunter's Handbook, então talvez não possa ser domado.",
+    ["forgot pets that aren't in your stable any more: %s."] = "esqueci os mascotes que não estão mais no seu estábulo: %s.",
     -- Food.lua
     ["Your pet"] = "Seu mascote",
     ["%s will eat this"] = "%s come isto",

@@ -2608,6 +2608,64 @@ do
     BeastScoutDB.npcs, BeastScoutDB.tamedPets, BeastScoutDB.pets = saveNpcs, saveLinks, savePets
 end
 
+-- Your current pets: renames and the stable -------------------------------------------
+do
+    local savePets, saveIgnore, saveTrainer, saveLinks = BeastScoutDB.pets, BeastScoutDB.ignore, BeastScoutDB.trainer, BeastScoutDB.tamedPets
+    local savePet, saveSpells = units.pet, petSpells
+    BeastScoutDB.pets, BeastScoutDB.tamedPets = {}, {}
+    units.pet = { name = "Cat", family = "Cat", level = 20, guid = "Pet-0-1-2-3-4-CAT" }
+    petSpells = { { "Claw", "Rank 3" } }
+    ns.RememberPet()
+    BeastScoutDB.ignore = { ["Cat|Cat"] = { Cower = true } }
+    BeastScoutDB.trainer = { skills = {}, pet = "Cat|Cat" }
+
+    -- The game's rename prompt, then the new name shows on the pet.
+    ns.OnPetRename("Gatineo")
+    runTimers()
+    units.pet.name = "Gatineo"
+    ns.RememberPet()
+    check("rename: the old name is gone", BeastScoutDB.pets["Cat|Cat"] == nil)
+    check("rename: the pet is kept under its new name", BeastScoutDB.pets["Gatineo|Cat"] ~= nil
+        and BeastScoutDB.pets["Gatineo|Cat"].known.Claw == 3)
+    check("rename: hidden skills follow the pet", BeastScoutDB.ignore["Gatineo|Cat"] and BeastScoutDB.ignore["Gatineo|Cat"].Cower
+        and BeastScoutDB.ignore["Cat|Cat"] == nil)
+    check("rename: the Beast Training reading follows the pet", BeastScoutDB.trainer.pet == "Gatineo|Cat")
+
+    -- A pet called the same but of another family isn't the renamed one.
+    BeastScoutDB.pets["Wolf|Wolf"] = { name = "Wolf", family = "Wolf", known = {}, seen = 1 }
+    ns.OnPetRename("Gatineo")
+    units.pet.family = "Wolf"
+    ns.RememberPet()
+    units.pet.family = "Cat"
+    check("rename: another family's record isn't moved", BeastScoutDB.pets["Gatineo|Cat"] ~= nil)
+
+    -- The stable: pets not in it are forgotten; the one out always counts.
+    BeastScoutDB.pets = {
+        ["Gatineo|Cat"] = { name = "Gatineo", family = "Cat", known = {} },
+        ["Cat|Cat"] = { name = "Cat", family = "Cat", known = {} },
+        ["Bear|Bear"] = { name = "Bear", family = "Bear", known = {} },
+        ["Fang|Wolf"] = { name = "Fang", family = "Wolf", known = {} },
+    }
+    local realStable = C_StableInfo
+    C_StableInfo = { GetStablePetInfo = function(slot)
+        if slot == 1 then return { name = "Gatineo", familyName = "Cat", petNumber = 7 } end
+        if slot == 2 then return { name = "Fang", familyName = "Lobo", petNumber = 9 } end -- family name the addon doesn't know yet
+    end }
+    local gone = ns.SyncStable()
+    check("stable: pets you no longer have are forgotten", BeastScoutDB.pets["Cat|Cat"] == nil and BeastScoutDB.pets["Bear|Bear"] == nil,
+        table.concat(gone or {}, ","))
+    check("stable: your pets stay, even when the stable's family name isn't known yet",
+        BeastScoutDB.pets["Gatineo|Cat"] ~= nil and BeastScoutDB.pets["Fang|Wolf"] ~= nil)
+    C_StableInfo = { GetStablePetInfo = function() return nil end }
+    local before = 0
+    for _ in pairs(BeastScoutDB.pets) do before = before + 1 end
+    check("stable: no list from the game forgets nothing", ns.SyncStable() == nil and before == 2)
+    C_StableInfo = realStable
+
+    BeastScoutDB.pets, BeastScoutDB.ignore, BeastScoutDB.trainer, BeastScoutDB.tamedPets = savePets, saveIgnore, saveTrainer, saveLinks
+    units.pet, petSpells = savePet, saveSpells
+end
+
 -- Translations ---------------------------------------------------------------------
 do
     -- Every translation keeps its key's placeholders, in the same order.
