@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Your own pet's tooltip now says where to go for each skill it could learn from a tame, suggested by a player on CurseForge: the best rank for its level, and the closest beast that teaches it with its zone. Outdoor beasts come before dungeon ones.
+- Your own pet's tooltip now says where to go for each skill it could learn from a tame, suggested by pnp on CurseForge: the best rank for its level, and the closest beast that teaches it with its zone. Outdoor beasts come before dungeon ones.
 
 ## 0.14.17
 
