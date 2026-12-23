@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- BeastScout now speaks Brazilian Portuguese, translated by cscoder69. It follows your game's language, or you can pick one in the settings.
 - Your own pet's tooltip now says where to go for each skill it could learn from a tame, suggested by pnp on CurseForge: the best rank for its level, and the closest beast that teaches it with its zone. Outdoor beasts come before dungeon ones.
 - Pets you already have now help too: summon one, and BeastScout records the attack speed of the beast it was tamed from, however long ago that was. It never replaces a tame you recorded, and it's shared like your other finds.
 
