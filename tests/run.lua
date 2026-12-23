@@ -2647,19 +2647,62 @@ do
         ["Fang|Wolf"] = { name = "Fang", family = "Wolf", known = {} },
     }
     local realStable = C_StableInfo
-    C_StableInfo = { GetStablePetInfo = function(slot)
-        if slot == 1 then return { name = "Gatineo", familyName = "Cat", petNumber = 7 } end
-        if slot == 2 then return { name = "Fang", familyName = "Lobo", petNumber = 9 } end -- family name the addon doesn't know yet
-    end }
-    local gone = ns.SyncStable()
+    local slots = {}
+    C_StableInfo = { GetStablePetInfo = function(slot) return slots[slot] end }
+    slots = { { name = "Gatineo", familyName = "Cat", petNumber = 7 },
+        nil, { name = "Fang", familyName = "Lobo", petNumber = 9 } } -- an empty slot between; a family word not known yet
+    local gone = ns.SyncStable(true)
     check("stable: pets you no longer have are forgotten", BeastScoutDB.pets["Cat|Cat"] == nil and BeastScoutDB.pets["Bear|Bear"] == nil,
         table.concat(gone or {}, ","))
     check("stable: your pets stay, even when the stable's family name isn't known yet",
         BeastScoutDB.pets["Gatineo|Cat"] ~= nil and BeastScoutDB.pets["Fang|Wolf"] ~= nil)
+    check("stable: records learn their pet's number", BeastScoutDB.pets["Gatineo|Cat"].petNumber == 7
+        and BeastScoutDB.pets["Fang|Wolf"].petNumber == 9)
+    ns.RememberPet()
+    check("stable: a new reading of the pet keeps its number", BeastScoutDB.pets["Gatineo|Cat"].petNumber == 7)
+
+    -- A rename away from the prompt (another computer, before this version):
+    -- the number moves the record to the new name.
+    BeastScoutDB.ignore = { ["Fang|Wolf"] = { Growl = true } }
+    slots[3] = { name = "Presa", familyName = "Wolf", petNumber = 9 }
+    ns.SyncStable(true)
+    check("stable: a renamed pet's record follows its number", BeastScoutDB.pets["Presa|Wolf"] ~= nil
+        and BeastScoutDB.pets["Fang|Wolf"] == nil and BeastScoutDB.pets["Presa|Wolf"].name == "Presa"
+        and BeastScoutDB.ignore["Presa|Wolf"] and BeastScoutDB.ignore["Presa|Wolf"].Growl)
+
+    -- Two pets with the same name, different families: both stay.
+    BeastScoutDB.pets["Rex|Bear"] = { name = "Rex", family = "Bear", known = {} }
+    BeastScoutDB.pets["Rex|Boar"] = { name = "Rex", family = "Boar", known = {} }
+    slots[4] = { name = "Rex", familyName = "Bear" }
+    slots[5] = { name = "Rex", familyName = "Boar" }
+    ns.SyncStable(true)
+    check("stable: same name, other family: both pets stay", BeastScoutDB.pets["Rex|Bear"] ~= nil and BeastScoutDB.pets["Rex|Boar"] ~= nil)
+
+    -- A list still loading holds only the pet that's out: nothing is forgotten
+    -- away from the stable, nor when two readings disagree.
+    local function Count() local n = 0 for _ in pairs(BeastScoutDB.pets) do n = n + 1 end return n end
+    local before = Count()
+    slots = { { name = "Gatineo", familyName = "Cat", petNumber = 7 } }
+    ns.SyncStable(true)
+    check("stable: a list with only the pet that's out forgets nothing away from the stable", Count() == before)
+    ns.SyncStable()
+    slots = { { name = "Gatineo", familyName = "Cat", petNumber = 7 }, { name = "Presa", familyName = "Wolf", petNumber = 9 } }
+    runTimers()
+    check("stable: two readings that disagree forget nothing", Count() == before)
+    ns.SyncStable()
+    runTimers()
+    check("stable: two readings that agree forget the pets you no longer have", Count() == 2
+        and BeastScoutDB.pets["Rex|Bear"] == nil and BeastScoutDB.pets["Presa|Wolf"] ~= nil)
+    -- At the stable a single pet counts: you may really have only one.
+    ns.OnStableWindow(true)
+    slots = { { name = "Gatineo", familyName = "Cat", petNumber = 7 } }
+    ns.SyncStable(true)
+    ns.OnStableWindow(false)
+    check("stable: at the stable, a single pet's list counts", Count() == 1 and BeastScoutDB.pets["Gatineo|Cat"] ~= nil)
+
     C_StableInfo = { GetStablePetInfo = function() return nil end }
-    local before = 0
-    for _ in pairs(BeastScoutDB.pets) do before = before + 1 end
-    check("stable: no list from the game forgets nothing", ns.SyncStable() == nil and before == 2)
+    BeastScoutDB.pets["Bear|Bear"] = { name = "Bear", family = "Bear", known = {} }
+    check("stable: no list from the game forgets nothing", ns.SyncStable(true) == nil and Count() == 2)
     C_StableInfo = realStable
 
     BeastScoutDB.pets, BeastScoutDB.ignore, BeastScoutDB.trainer, BeastScoutDB.tamedPets = savePets, saveIgnore, saveTrainer, saveLinks
