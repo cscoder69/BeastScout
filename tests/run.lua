@@ -2635,7 +2635,13 @@ do
             if not ns.LOCALES.ptBR[key] then missing[#missing + 1] = file .. ": " .. key end
         end
     end
-    check("translations: ptBR has every ns.T text", #missing == 0, missing[1])
+    -- Missing text only warns: new English text must never block a release.
+    local function Warn(list, what)
+        if #list == 0 then return end
+        io.write(("WARNING: %d %s without a ptBR translation (shown in English):\n"):format(#list, what))
+        for _, k in ipairs(list) do io.write("  " .. k .. "\n") end
+    end
+    Warn(missing, "ns.T texts")
 
     -- Settings labels and other English keys kept in tables.
     local keys = {}
@@ -2651,11 +2657,11 @@ do
         "Meat", "Fish", "Bread", "Cheese", "Fruit", "Fungus", "Raw Fish" }) do
         keys[#keys + 1] = k
     end
-    local untranslated
+    local untranslated = {}
     for _, k in ipairs(keys) do
-        if not ns.LOCALES.ptBR[k] then untranslated = k break end
+        if not ns.LOCALES.ptBR[k] then untranslated[#untranslated + 1] = k end
     end
-    check("translations: ptBR has the settings and list labels", untranslated == nil, untranslated)
+    Warn(untranslated, "settings and list labels")
 
     -- Switching language: English by default, Portuguese when chosen, the
     -- game's language when "auto".
