@@ -104,6 +104,7 @@ local function Text(parent, size, template)
     return fs
 end
 
+-- width is the least it gets: a longer label (a translation) widens it.
 local function Button(parent, text, width, height)
     local API = Daylight()
     local b
@@ -115,7 +116,9 @@ local function Button(parent, text, width, height)
         b:SetHeight(height or 22)
         Skin("button", b)
     end
-    b:SetWidth(width)
+    local label = b.text or (b.GetFontString and b:GetFontString())
+    local wide = type(label) == "table" and label.GetStringWidth and label:GetStringWidth()
+    b:SetWidth(math.max(width, (tonumber(wide) or 0) + 16))
     return b
 end
 

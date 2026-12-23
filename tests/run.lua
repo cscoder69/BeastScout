@@ -2755,6 +2755,20 @@ end
 
 -- Translations ---------------------------------------------------------------------
 do
+    -- A label longer than its button widens it; a short one leaves it alone.
+    local realFrame, width = CreateFrame, nil
+    CreateFrame = function()
+        local label
+        return setmetatable({ SetText = function(_, t) label = t end, SetWidth = function(_, w) width = w end,
+            GetFontString = function() return { GetStringWidth = function() return #label * 7 end } end },
+            { __index = function(_, k) if k ~= "text" then return function() end end end })
+    end
+    ns.Look.Button({}, "My pets", 80)
+    check("button: a short label keeps its width", width == 80, width)
+    ns.Look.Button({}, "Configuracoes", 80)
+    check("button: a long label widens it", width == 13 * 7 + 16, width)
+    CreateFrame = realFrame
+
     -- Every translation keeps its key's placeholders, in the same order.
     local function Placeholders(text)
         local out = {}
