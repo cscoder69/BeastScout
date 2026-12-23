@@ -2633,6 +2633,120 @@ do
     BeastScoutDB.npcs, BeastScoutDB.tamedPets, BeastScoutDB.pets = saveNpcs, saveLinks, savePets
 end
 
+-- The attack speed of the beast behind a pet you already have.
+do
+    local saveNpcs, saveLinks, savePets = BeastScoutDB.npcs, BeastScoutDB.tamedPets, BeastScoutDB.pets
+    local saveGuild, saveReports, saveStable = BeastScoutDB.guild, BeastScoutDB.guildReports, C_StableInfo
+    BeastScoutDB.npcs, BeastScoutDB.tamedPets, BeastScoutDB.pets = {}, {}, {}
+    BeastScoutDB.guild, BeastScoutDB.guildReports = {}, {}
+    local shared, slot1 = {}, nil
+    local realQueue = ns.QueueShare
+    ns.QueueShare = function(id) shared[#shared + 1] = id end
+    C_StableInfo = { GetStablePetInfo = function(i) if i == 1 then return slot1 end end }
+    local function out(name, family, level, creatureID, spells, guid)
+        units.pet = { name = name, family = family, level = level, guid = guid or ("Pet-0-1-2-3-165189-" .. name) }
+        slot1 = { name = name, familyName = family, level = level, creatureID = creatureID }
+        petSpells = spells
+    end
+    local function twice() ns.RememberPet() now = now + 5 ns.RememberPet() end
+    local npcs = BeastScoutDB.npcs
+
+    out("Buffy", "Cat", 28, 2385, { { "Cower", "Rank 3" }, { "Faster Attack VI", "" } })
+    ns.RememberPet()
+    check("pet speed: one reading isn't enough", npcs[2385] == nil)
+    ns.RememberPet()
+    check("pet speed: nor two at once", npcs[2385] == nil)
+    now = now + 5
+    ns.RememberPet()
+    local r = npcs[2385]
+    check("pet speed: Buffy's beast", r and r.name == "Feral Mountain Lion" and r.speed == 1.2 and r.speedSource == "pet")
+    check("pet speed: skills aren't recorded, nor where you stand", r and not r.teaches and not r.zones and not r.spots)
+    check("pet speed: shared once", #shared == 1 and shared[1] == 2385)
+    twice()
+    check("pet speed: the same again changes nothing", #shared == 1)
+    petSpells = { { "Cower", "Rank 3" } }
+    twice()
+    check("pet speed: a passive not listed yet doesn't undo it", npcs[2385].speed == 1.2)
+    ns.FixTameSpeeds()
+    units.target = { name = "Feral Mountain Lion", family = "Cat", level = 28, guid = "Creature-0-1-2-3-2385-0000ABCD" }
+    ns.Observe("target")
+    units.target = nil
+    check("pet speed: kept after a reload and a sighting", npcs[2385].speed == 1.2 and npcs[2385].speedSource == "pet")
+
+    out("River", "Bear", 26, 259388, { { "Swipe", "Rank 1" }, { "Faster Attack II", "" } })
+    twice()
+    check("pet speed: River's beast", npcs[259388] and npcs[259388].name == "Mystmane" and npcs[259388].speed == 1.6)
+
+    npcs[259388] = { name = "Mystmane", family = "Bear", teachesSource = "tame", speedSource = "tame", speed = 1.6,
+        teaches = { { "Faster Attack", 2 } } }
+    local before = #shared
+    twice()
+    check("pet speed: your own tame stands", npcs[259388].speedSource == "tame" and #shared == before)
+
+    npcs[259388] = nil
+    slot1.name = "Buffy"
+    twice()
+    check("pet speed: the stable still showing another pet", npcs[259388] == nil)
+    out("River", "Cat", 26, 259388, { { "Bite", "Rank 1" } })
+    twice()
+    check("pet speed: a family that doesn't match", npcs[259388] == nil)
+    out("River", "Bear", 26, 9999999, { { "Bite", "Rank 1" } })
+    twice()
+    check("pet speed: a beast we have no name for", npcs[9999999] == nil)
+    out("River", "Bear", 26, 259388, {})
+    twice()
+    check("pet speed: an empty spellbook says nothing", npcs[259388] == nil)
+    slot1 = nil
+    petSpells = { { "Bite", "Rank 1" } }
+    twice()
+    check("pet speed: no stable info", npcs[259388] == nil)
+    out("River", "Bear", 26, 259388, { { "Bite", "Rank 1" } })
+    twice()
+    check("pet speed: no passive is 2.0", npcs[259388] and npcs[259388].speed == 2.0)
+
+    -- A passive this client can't name isn't "no passive".
+    npcs[259388] = nil
+    local saveTexture = GetSpellTexture
+    GetSpellTexture = function() return 132150 end
+    out("River", "Bear", 26, 259388, { { "Ataque raro", "" } })
+    local _, _, unread = ns.ReadPetAbilities()
+    twice()
+    check("pet speed: an unreadable passive isn't 2.0", unread and npcs[259388] == nil)
+    GetSpellTexture = saveTexture
+
+    -- Sharing.
+    ns.QueueShare = realQueue
+    local msg = ns.EncodeRecord(2385, npcs[2385])
+    local id, rep = ns.DecodeRecord(msg)
+    check("pet speed: share round trip", id == 2385 and rep.speed == 1.2 and rep.pet and not rep.teaches, msg)
+    check("pet speed: sent with no skills and marked", msg:match("^R1;2385;[^;]+;Cat;28;28;;1%.2;;;2;p$"), msg)
+    check("pet speed: made-up speed rejected", ns.DecodeRecord("R1;2385;X;Cat;;;;1.23;;;2;p") == nil)
+    local _, both = ns.DecodeRecord(ns.EncodeRecord(2385, { name = "Feral Mountain Lion", family = "Cat", speed = 1.2,
+        speedSource = "pet", teaches = { { "Cower", 3 } }, teachesSource = "lore" }))
+    check("pet speed: sent along with a Beast Lore", both.source == "lore" and both.speed == 1.2 and both.teaches[1][2] == 3)
+    local tame = "R1;2385;Feral Mountain Lion;Cat;27;27;t;1.2;Cower3,Faster Attack6;;2"
+    check("tame shares are unchanged", ns.EncodeRecord(2385, { name = "Feral Mountain Lion", family = "Cat", levelMin = 27,
+        levelMax = 27, speed = 1.2, speedSource = "tame", teaches = { { "Cower", 3 }, { "Faster Attack", 6 } }, teachesSource = "tame" }) == tame)
+    ns.ReceiveRecord("Ann", tame)
+    ns.ReceiveRecord("Ann", msg)
+    local g = BeastScoutDB.guild[2385]
+    check("pet speed: doesn't replace the same player's tame", g.teaches and #g.teaches == 2 and g.speedReports == 1)
+    ns.ReceiveRecord("Bob", msg)
+    g = BeastScoutDB.guild[2385]
+    check("pet speed: another player's counts", g.speedReports == 2 and g.teachesReports == 1, g.speedReports)
+
+    npcs[2385] = nil
+    BeastScoutDB.guild, BeastScoutDB.guildReports = {}, {}
+    ns.ReceiveRecord("Bob", msg) ns.ReceiveRecord("Cat", msg)
+    local passed = ns.PassOnRecord(2385)
+    local _, relay = ns.DecodeRecord(ns.EncodeRecord(2385, passed, true))
+    check("pet speed: passed on once two agree", relay and relay.passed and relay.speed == 1.2)
+
+    units.pet, petSpells, C_StableInfo = nil, {}, saveStable
+    BeastScoutDB.npcs, BeastScoutDB.tamedPets, BeastScoutDB.pets = saveNpcs, saveLinks, savePets
+    BeastScoutDB.guild, BeastScoutDB.guildReports = saveGuild, saveReports
+end
+
 print = realPrint
 print(failures == 0 and "\nALL PASSED" or ("\n" .. failures .. " FAILED"))
 os.exit(failures == 0 and 0 or 1)

@@ -13,7 +13,7 @@ function ns.IsOwnLine(text)
         or text:find("^" .. ns.UPGRADE_COLOR) ~= nil
 end
 
-local SOURCE_WORDS = { tame = "tamed", lore = "Beast Lore" }
+local SOURCE_WORDS = { tame = "tamed", lore = "Beast Lore", pet = "from a pet" }
 local TRUST = { lore = 2, tame = 3 }
 local ROMAN = { "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X" }
 
@@ -58,7 +58,7 @@ function ns.SpeedOf(r)
     if speed and ns.CONFIRMED_SPEED[name] and ns.CONFIRMED_SPEED[name][rank] then
         return speed, TRUST[r.teachesSource] or 2, "teachesSource", name .. " " .. (ROMAN[rank] or rank)
     end
-    if r.speed and r.speedSource == "tame" then return r.speed, r.speedPassedOn and 2.5 or 3, "speedSource" end
+    if r.speed and (r.speedSource == "tame" or r.speedSource == "pet") then return r.speed, r.speedPassedOn and 2.5 or 3, "speedSource" end
     if speed then
         return speed, TRUST[r.teachesSource] or 2, "teachesSource", name .. " " .. (ROMAN[rank] or rank)
     end
