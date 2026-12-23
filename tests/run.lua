@@ -1134,19 +1134,19 @@ do
         ns.COMMUNITY = { [990001] = beast("Far Cat", "Elwynn Forest", 33, 1), [990002] = beast("Near Cat", "Dun Morogh", 34, 1),
             [990003] = beast("Older Cat", "Dun Morogh", 33, 1, 40) }
         check("my pet: the closest beast to tame, with its zone",
-            hover():find("Cower 1 (8 TP)|r in Dun Morogh: Near Cat" .. DIM .. " (9-10)|r", 1, true), tooltipText())
+            hover():find("Cower 1 (8 TP)|r in Dun Morogh | \n      " .. DIM .. "Near Cat (9-10)|r", 1, true), tooltipText())
         -- A pet of 15 can learn Cower 2: the better rank wins, however far.
         ns.COMMUNITY[990004] = beast("Best Cat", "Elwynn Forest", 90, 2)
         units.pet.level = 15
         check("my pet: the highest rank it can learn beats a closer one",
-            hover():find("Cower 2 (10 TP)|r in Elwynn Forest: Best Cat", 1, true), tooltipText())
+            hover():find("Cower 2 (10 TP)|r in Elwynn Forest | \n      " .. DIM .. "Best Cat", 1, true), tooltipText())
         units.pet.level = 10
         -- With no distances, an outdoor zone still beats a dungeon.
         C_Map = nil
         ns.COMMUNITY = { [990005] = beast("A Deep Cat", "Blackfathom Deeps", 33, 1), [990006] = beast("Outdoor Cat", "Duskwood", 33, 1) }
         local saveHandbook = ns.HANDBOOK
         ns.HANDBOOK = {}
-        check("my pet: an outdoor beast before a dungeon one", hover():find("in Duskwood: Outdoor Cat", 1, true), tooltipText())
+        check("my pet: an outdoor beast before a dungeon one", hover():find("in Duskwood | \n      " .. DIM .. "Outdoor Cat", 1, true), tooltipText())
         ns.HANDBOOK = saveHandbook
         ns.COMMUNITY, C_Map, UiMapPoint, BeastScoutDB.trainer = saveCommunity, saveMap, savePoint, saveTrainer
     end

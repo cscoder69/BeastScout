@@ -15,7 +15,7 @@ Hover over your own pet to see:
 - **what it eats**, with the kinds you carry food for in green
 - its **loyalty**, **happiness** (and whether loyalty is rising) and **free training points**
 - **what it can train** at Beast Training at its level, and what it needs more points for (open Beast Training once so BeastScout knows your skills)
-- **what it could learn from a tame:** the best rank of each skill for its level that you'd have to tame a beast for first, with the closest beast and its zone, e.g. `Claw 4 (10 TP) in Duskwood: ...`
+- **what it could learn from a tame:** the best rank of each skill for its level that you'd have to tame a beast for first, with the closest beast and its zone, e.g. `Bite 4 (10 TP) in Duskwood`, `Black Ravager (24-25)`
 
 Each of these can be turned off in the settings.
 

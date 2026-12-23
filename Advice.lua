@@ -1813,15 +1813,16 @@ local function AddPetTraining(tooltip, pet)
     end
 end
 
--- Where to go for each skill: "Claw 4 (10 TP) in Duskwood: Black Ravager (24-25)".
+-- Where to go for each skill: "Bite 4 (10 TP) in Duskwood", and under it
+-- "Black Ravager (24-25)". On one line the two wrapped mid-name in game.
 local function AddPetTames(tooltip, pet)
     local options = ns.TameOptions(pet)
     if #options == 0 then return end
     tooltip:AddLine("Could learn from a tame:", 1, 1, 1)
     for _, o in ipairs(options) do -- no family has more than five
         local m = o.beast
-        tooltip:AddLine("  " .. ns.UPGRADE_COLOR .. SkillList({ o }) .. "|r" .. (m.where and (" in " .. m.where) or "")
-            .. ": " .. m.name .. GREY .. " (" .. Levels(m) .. ")|r", 1, 1, 1, true)
+        tooltip:AddLine("  " .. ns.UPGRADE_COLOR .. SkillList({ o }) .. "|r" .. (m.where and (" in " .. m.where) or ""), 1, 1, 1, true)
+        tooltip:AddLine("      " .. GREY .. m.name .. " (" .. Levels(m) .. ")|r", 1, 1, 1, true)
     end
 end
 
