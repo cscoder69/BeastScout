@@ -19,7 +19,7 @@ Hover over your own pet to see:
 
 Each of these can be turned off in the settings.
 
-The extra lines only show up for hunters. No other addon is needed. It works on any client language: names from the game are matched by spell and map IDs, though BeastScout's own labels are in English.
+The extra lines only show up for hunters. No other addon is needed. BeastScout's own text is in English or Brazilian Portuguese. It works on any client language: names from the game are matched by spell and map IDs, though BeastScout's own labels are in English.
 
 ## What it looks like
 

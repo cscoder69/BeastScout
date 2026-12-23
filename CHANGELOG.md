@@ -1,10 +1,13 @@
 # BeastScout changelog
 
-## Unreleased
+## 0.14.18
 
 - BeastScout now speaks Brazilian Portuguese, translated by cscoder69. It follows your game's language, or you can pick one in the settings.
 - Your own pet's tooltip now says where to go for each skill it could learn from a tame, suggested by pnp on CurseForge: the best rank for its level, and the closest beast that teaches it with its zone. Outdoor beasts come before dungeon ones.
 - Pets you already have now help too: summon one, and BeastScout records the attack speed of the beast it was tamed from, however long ago that was. It never replaces a tame you recorded, and it's shared like your other finds.
+- New from players' tames: Dread Flyer in Desolace (Dive 1, a 2.0 carrion bird), just as the Handbook says. More players confirmed 51 other beasts.
+- New spawn points: Giant Plains Creeper, Mangy Mountain Boar, Rogue Vale Screecher and Greater Duskbat.
+- Hunters like you have now shared skills and speeds for 278 beasts (29 the Handbook never had), plus spawn points for 72 more.
 
 ## 0.14.17
 
