@@ -899,10 +899,10 @@ end
 
 -- One line for /beastscout help: is sharing on, which channel, who's around.
 function ns.ShareStatus()
-    if not ns.SharingOn() then return "Sharing: off (/beastscout sharing turns it on)." end
+    if not ns.SharingOn() then return ns.T("Sharing: off (/beastscout sharing turns it on).") end
     local id = ChannelID()
-    local where = id and ("channel " .. id .. ". " .. CHANNEL_NAME)
-        or "not in the BeastScoutData channel yet (it's joined 20s after login), so guild and group only"
+    local where = id and ns.T("channel %s. %s", tostring(id), CHANNEL_NAME)
+        or ns.T("not in the BeastScoutData channel yet (it's joined 20s after login), so guild and group only")
     local n = 0
     for _ in pairs(BeastScoutDB.guild or {}) do n = n + 1 end
     -- Forever puts you on a virtual realm that can change between zones (or
@@ -910,10 +910,10 @@ function ns.ShareStatus()
     -- 2026-11-15): live sharing reaches players on the same one.
     local realm = GetNormalizedRealmName and GetNormalizedRealmName()
     local realmText = (type(realm) == "string" and not ns.IsSecret(realm) and realm ~= "")
-        and (" Virtual realm right now: " .. realm .. "; live sharing reaches players on the same one.") or ""
-    return "Sharing: on, " .. where .. ". Heard from " .. Peers() .. " BeastScout players this hour; "
-        .. n .. " beasts shared with you." .. realmText
-        .. (ns.NOT_HUNTER and " Not a hunter: sharing and gathering only, no tooltips or alerts. What you send counts as passed on, and pet stats and food aren't sent." or "")
+        and ns.T(" Virtual realm right now: %s; live sharing reaches players on the same one.", realm) or ""
+    return ns.T("Sharing: on, %s. Heard from %s BeastScout players this hour; %s beasts shared with you.",
+            where, tostring(Peers()), tostring(n)) .. realmText
+        .. (ns.NOT_HUNTER and ns.T(" Not a hunter: sharing and gathering only, no tooltips or alerts. What you send counts as passed on, and pet stats and food aren't sent.") or "")
 end
 
 function ns.ForgetGuildData()

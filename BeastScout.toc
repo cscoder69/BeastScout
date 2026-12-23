@@ -8,6 +8,8 @@
 ## OptionalDeps: DaylightUI, EllesmereUI, ElvUI
 ## X-Curse-Project-ID: 1802153
 
+L10n.lua
+Locales\ptBR.lua
 Data.lua
 Training.lua
 Locale.lua

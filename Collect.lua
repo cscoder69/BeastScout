@@ -478,7 +478,7 @@ local function TryCaptureTame(final)
     end
     Debug("pet swing timer", UnitAttackSpeed("pet"), "(not recorded; speed comes from the passive)")
     ns.LinkTame(pending.npcId, petGuid, UnitName("pet"), petFamily)
-    print("|cffabd473BeastScout|r: recorded tame of " .. pending.name .. ".")
+    print("|cffabd473BeastScout|r: " .. ns.T("recorded tame of %s.", pending.name))
     if ns.QueueShare then ns.QueueShare(pending.npcId) end
     pending = nil
     return true
@@ -578,9 +578,10 @@ local function CheckTamedPet(guid, key, known)
                 r.teaches = teaches
                 r.speed = ns.TameSpeed(teaches)
                 r.speedSource = r.speed and "tame" or nil
-                print("|cffabd473BeastScout|r: corrected your tame of " .. tostring(r.name) .. ": "
-                    .. passive .. " " .. rank .. (r.speed and (", attack speed " .. r.speed) or "")
-                    .. " (it showed " .. (old or "no passive") .. " at first).")
+                local shown = old and (ns.AbilityLabel(oldName) .. " " .. oldRank) or ns.T("no passive")
+                print("|cffabd473BeastScout|r: " .. ns.T("corrected your tame of %s: %s (it showed %s at first).",
+                    tostring(r.name), ns.AbilityLabel(passive) .. " " .. rank
+                    .. (r.speed and ns.T(", attack speed %s", tostring(r.speed)) or ""), shown))
                 if ns.QueueShare then ns.QueueShare(npcId) end
             end
         end
@@ -653,7 +654,7 @@ local function LearnPetSpeed(guid, name, family, level, known, unread)
     end
     r.name, r.family = r.name or beast, r.family or family
     r.speed, r.speedSource = speed, "pet"
-    print("|cffabd473BeastScout|r: recorded " .. beast .. "'s attack speed from your pet " .. name .. ": " .. speed .. ".")
+    print("|cffabd473BeastScout|r: " .. ns.T("recorded %s's attack speed from your pet %s: %s.", beast, name, tostring(speed)))
     if ns.QueueShare then ns.QueueShare(npcId) end
 end
 
@@ -787,12 +788,13 @@ function ns.OnNameplate(unit, test)
     ns.Observe(unit) -- remembers it (as rare when it is), with a spawn point near you
     if ns.NOT_HUNTER and not test then return end -- gathered, but no alarm
     local level = UnitLevel(unit)
-    local text = (test and "test: " or "") .. ((wished and not rare) and "wishlist " or "rare ") .. family
-        .. " nearby: " .. tostring(UnitName(unit))
-        .. ((not IsSecret(level) and level and level > 0) and (" (level " .. level .. ")") or "")
+    local text = ns.T((wished and not rare) and "wishlist %s nearby: %s" or "rare %s nearby: %s",
+        ns.FamilyLabel(family), tostring(UnitName(unit)))
+        .. ((not IsSecret(level) and level and level > 0) and ns.T(" (level %s)", tostring(level)) or "")
+    if test then text = ns.T("test: %s", text) end
     if not tameable then
         -- Not known to be tameable: just a quiet chat line, no alarm.
-        print(HEADER .. ": " .. text .. ". Not in the Hunter's Handbook, so it may not be tameable.")
+        print(HEADER .. ": " .. ns.T("%s. Not in the Hunter's Handbook, so it may not be tameable.", text))
         return
     end
     if PlaySound then pcall(PlaySound, SOUNDKIT and SOUNDKIT.RAID_WARNING or 8959, "Master") end

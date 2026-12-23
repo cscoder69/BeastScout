@@ -61,11 +61,11 @@ function ns.AddFoodLine(tooltip, data)
     local itemID = ItemOf(tooltip, data)
     local eats = ns.PetCanEat(itemID)
     local name = UnitName("pet")
-    if ns.IsSecret(name) or type(name) ~= "string" then name = "Your pet" end
+    if ns.IsSecret(name) or type(name) ~= "string" then name = ns.T("Your pet") end
     if eats then
-        tooltip:AddLine(GREEN .. name .. " will eat this|r")
+        tooltip:AddLine(GREEN .. ns.T("%s will eat this", name) .. "|r")
     elseif eats == false and IsConsumable(itemID) then
-        tooltip:AddLine(GREY .. name .. " won't eat this|r")
+        tooltip:AddLine(GREY .. ns.T("%s won't eat this", name) .. "|r")
     else
         return
     end

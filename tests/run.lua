@@ -88,7 +88,7 @@ end
 -- Load the addon in .toc order ---------------------------------------------------
 
 local ns = {}
-for _, file in ipairs({ "Data.lua", "Training.lua", "Locale.lua", "Community.lua", "PetStats.lua", "FoodKinds.lua", "Handbook.lua", "Collect.lua", "Advice.lua", "Food.lua", "Share.lua", "UI.lua", "Settings.lua", "BeastScout.lua" }) do
+for _, file in ipairs({ "L10n.lua", "Locales/ptBR.lua", "Data.lua", "Training.lua", "Locale.lua", "Community.lua", "PetStats.lua", "FoodKinds.lua", "Handbook.lua", "Collect.lua", "Advice.lua", "Food.lua", "Share.lua", "UI.lua", "Settings.lua", "BeastScout.lua" }) do
     local chunk = assert(loadfile(file))
     chunk("BeastScout", ns)
 end
@@ -1147,6 +1147,10 @@ do
         local saveHandbook = ns.HANDBOOK
         ns.HANDBOOK = {}
         check("my pet: an outdoor beast before a dungeon one", hover():find("in Duskwood | \n      " .. DIM .. "Outdoor Cat", 1, true), tooltipText())
+        -- Also when the game names its zones in another language.
+        C_Map = { GetMapInfo = function(id) return { mapID = id, name = "Zona " .. id } end }
+        check("my pet: outdoor before dungeon with translated zone names",
+            hover():find("in Zona " .. ns.ZONE_MAP_IDS["Duskwood"] .. " | \n      " .. DIM .. "Outdoor Cat", 1, true), tooltipText())
         ns.HANDBOOK = saveHandbook
         ns.COMMUNITY, C_Map, UiMapPoint, BeastScoutDB.trainer = saveCommunity, saveMap, savePoint, saveTrainer
     end
@@ -1432,6 +1436,7 @@ local german = { [17253] = "Biss", [16827] = "Klaue", [1742] = "Ducken", [126309
     [1515] = "Wildtier zähmen" }
 local englishSpellInfo = GetSpellInfo
 GetSpellInfo = function(id) return german[id] end
+GetLocale = function() return "deDE" end
 
 check("ability names: German maps to English", ns.EnglishAbility("Biss") == "Bite" and ns.EnglishAbility("Klaue") == "Claw")
 check("ability names: English still works", ns.EnglishAbility("Bite") == "Bite")
@@ -1524,6 +1529,7 @@ check("zone by map ID", ns.CurrentZoneName() == "Elwynn Forest")
 C_Map = nil
 
 GetSpellInfo = englishSpellInfo
+GetLocale = nil
 units.pet, units.mouseover = nil, nil
 
 -- /beastscout probe: finds functions by name.
@@ -2745,6 +2751,103 @@ do
     units.pet, petSpells, C_StableInfo = nil, {}, saveStable
     BeastScoutDB.npcs, BeastScoutDB.tamedPets, BeastScoutDB.pets = saveNpcs, saveLinks, savePets
     BeastScoutDB.guild, BeastScoutDB.guildReports = saveGuild, saveReports
+end
+
+-- Translations ---------------------------------------------------------------------
+do
+    -- Every translation keeps its key's placeholders, in the same order.
+    local function Placeholders(text)
+        local out = {}
+        for p in text:gsub("%%%%", ""):gmatch("%%[%-%d%.]*[sdif]") do out[#out + 1] = p end
+        return table.concat(out, " ")
+    end
+    for code, strings in pairs(ns.LOCALES) do
+        local bad = {}
+        for key, text in pairs(strings) do
+            if type(text) ~= "string" or Placeholders(key) ~= Placeholders(text) then bad[#bad + 1] = key end
+        end
+        check("translations: " .. code .. " keeps every placeholder", #bad == 0, bad[1])
+    end
+
+    -- Every ns.T("...") text in the code has a Brazilian Portuguese translation.
+    local missing = {}
+    for _, file in ipairs({ "Advice.lua", "BeastScout.lua", "Collect.lua", "Data.lua", "Food.lua", "Settings.lua", "Share.lua", "UI.lua" }) do
+        local f = assert(io.open(file, "r"))
+        local code = f:read("*a")
+        f:close()
+        for key in code:gmatch('ns%.T%("(.-)"[,)]') do
+            key = key:gsub('\\"', '"')
+            if not ns.LOCALES.ptBR[key] then missing[#missing + 1] = file .. ": " .. key end
+        end
+    end
+    -- Missing text only warns: new English text must never block a release.
+    local function Warn(list, what)
+        if #list == 0 then return end
+        io.write(("WARNING: %d %s without a ptBR translation (shown in English):\n"):format(#list, what))
+        for _, k in ipairs(list) do io.write("  " .. k .. "\n") end
+    end
+    Warn(missing, "ns.T texts")
+
+    -- Settings labels and other English keys kept in tables.
+    local keys = {}
+    for _, s in ipairs(ns.SETTINGS) do
+        if s.heading then keys[#keys + 1] = s.heading end
+        if s.label then keys[#keys + 1] = s.label end
+        if s.tip then keys[#keys + 1] = s.tip end
+    end
+    for _, k in ipairs({ "Fastest", "Tank", "Upgrades for my pet", "This zone", "Wishlist", "Hidden skills",
+        "Beasts on your wishlist: their nameplate rings the rare alert.",
+        "Skills you've told BeastScout to stop suggesting, with Show to bring each back.",
+        "Game language", "tamed",
+        "Meat", "Fish", "Bread", "Cheese", "Fruit", "Fungus", "Raw Fish" }) do
+        keys[#keys + 1] = k
+    end
+    local untranslated = {}
+    for _, k in ipairs(keys) do
+        if not ns.LOCALES.ptBR[k] then untranslated[#untranslated + 1] = k end
+    end
+    Warn(untranslated, "settings and list labels")
+
+    -- Switching language: English by default, Portuguese when chosen, the
+    -- game's language when "auto".
+    local saveLang = BeastScoutDB.language
+    BeastScoutDB.language = "ptBR"
+    ns.ApplyLanguage()
+    check("translations: ptBR picked", ns.LANG == "ptBR" and ns.T("Attack speed") ~= "Attack speed")
+    check("translations: missing text falls back to English", ns.T("no such text %d", 3) == "no such text 3")
+    check("translations: own tooltip lines still recognised", ns.IsOwnLine(ns.T("Attack speed") .. " (x)"))
+    BeastScoutDB.language = "enUS"
+    ns.ApplyLanguage()
+    check("translations: English picked", ns.LANG == "enUS" and ns.T("Attack speed") == "Attack speed")
+    local realGetLocale = GetLocale
+    GetLocale = function() return "ptBR" end
+    BeastScoutDB.language = nil
+    ns.ApplyLanguage()
+    check("translations: auto follows the game", ns.LANG == "ptBR")
+    -- Skill names are the game's own, by spell ID, never our translation.
+    local realSpellInfo, realSpell, saveMood = GetSpellInfo, C_Spell, PET_HAPPINESS3
+    C_Spell, PET_HAPPINESS3 = nil, "Jogo feliz"
+    GetSpellInfo = function(id) return "Jogo" .. id .. " II" end
+    check("translations: a skill shows the game's name", ns.AbilityLabel("Bite") == "Jogo17253", ns.AbilityLabel("Bite"))
+    check("translations: so do Beast Lore and Beast Training",
+        ns.AbilityLabel("Beast Lore") == "Jogo1462" and ns.AbilityLabel("Beast Training") == "Jogo5149")
+    check("translations: and the pet's happiness", ns.GameText("PET_HAPPINESS3", "Happy") == "Jogo feliz")
+    GetLocale = function() return "enUS" end
+    ns.ApplyLanguage()
+    check("translations: in English too, skills show the game's name",
+        ns.LANG == "enUS" and ns.AbilityLabel("Bite") == "Jogo17253" and ns.GameText("PET_HAPPINESS3", "Happy") == "Jogo feliz")
+    GetLocale = function() return "ptBR" end
+    BeastScoutDB.language = "enUS"
+    ns.ApplyLanguage()
+    check("translations: English picked on a Portuguese game keeps English names", ns.AbilityLabel("Bite") == "Bite")
+    BeastScoutDB.language = nil
+    GetSpellInfo, C_Spell, PET_HAPPINESS3 = realSpellInfo, realSpell, saveMood
+    GetLocale = function() return "deDE" end
+    ns.ApplyLanguage()
+    check("translations: a game language without a translation shows English", ns.LANG == "enUS")
+    GetLocale = realGetLocale
+    BeastScoutDB.language = saveLang
+    ns.ApplyLanguage()
 end
 
 print = realPrint
