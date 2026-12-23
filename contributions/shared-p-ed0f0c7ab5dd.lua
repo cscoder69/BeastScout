@@ -8,6 +8,7 @@
     [2069] = { name="Moonstalker", family="Cat", levelMin=14, levelMax=15, speed=1.3, speedSource="tame", teaches={ {"Faster Attack", 5} }, teachesSource="tame", spots={ {"Darkshore", 38.75, 77.71} }, zones={ "Darkshore" } },
     [2232] = { name="Tide Crawler", family="Crab", levelMin=12, levelMax=12, teaches={ {"Pinch", 1} }, teachesSource="lore", spots={ {"Darkshore", 36.91, 69.16} }, zones={ "Darkshore" } },
     [2235] = { name="Reef Crawler", family="Crab", levelMin=16, levelMax=16, teaches={ {"Pinch", 1} }, teachesSource="lore", spots={ {"Darkshore", 36.02, 75.5} }, zones={ "Darkshore" } },
+    [2565] = { name="Giant Plains Creeper", family="Spider", levelMin=35, levelMax=36, teaches={ {"Bite", 5} }, teachesSource="lore", spots={ {"Arathi Highlands", 37.89, 26.98} }, zones={ "Arathi Highlands" } },
     [4249] = { name="Pesterhide Snarler", family="Hyena", levelMin=28, levelMax=29, teaches={ {"Tendon Rip", 2} }, teachesSource="lore", spots={ {"Thousand Needles", 14.72, 32.91} }, zones={ "Thousand Needles" } },
     [255901] = { name="Sand Crawler", family="Crab", levelMin=36, levelMax=37, teaches={ {"Pinch", 3} }, teachesSource="lore", spots={ {"Riverglades", 64.07, 73.59} }, zones={ "Riverglades" } },
     [256807] = { name="Shore Crawler", family="Crab", levelMin=39, levelMax=40, teaches={ {"Pinch", 4} }, teachesSource="lore", spots={ {"Riverglades", 87.36, 39.23} }, zones={ "Riverglades" } },

@@ -3,7 +3,8 @@
 -- author: p-84ab5e35f143
     [1125] = { name="Crag Boar", family="Boar", levelMin=5, levelMax=6, teaches={ {"Charge", 1} }, teachesSource="lore", spots={ {"Dun Morogh", 34.65, 58.19} }, zones={ "Dun Morogh" } },
     [1126] = { name="Large Crag Boar", family="Boar", levelMin=6, levelMax=7, teaches={ {"Charge", 1} }, teachesSource="lore", spots={ {"Dun Morogh", 38.67, 46.92} }, zones={ "Dun Morogh" } },
-    [1191] = { name="Mangy Mountain Boar", family="Boar", levelMin=15, levelMax=15, teaches={ {"Charge", 2} }, teachesSource="lore", spots={ {"Loch Modan", 63.52, 47.78} }, zones={ "Loch Modan" } },
+    [1191] = { name="Mangy Mountain Boar", family="Boar", levelMin=14, levelMax=15, teaches={ {"Charge", 2} }, teachesSource="lore", spots={ {"Loch Modan", 65.06, 66.04} }, zones={ "Loch Modan" } },
+    [2232] = { name="Tide Crawler", family="Crab", levelMin=12, levelMax=12, teaches={ {"Pinch", 1} }, teachesSource="lore", spots={ {"Darkshore", 36.77, 67.18} }, zones={ "Darkshore" } },
     [2356] = { name="Elder Gray Bear", family="Bear", levelMin=25, levelMax=26, speed=2, speedSource="tame", teaches={ {"Swipe", 2} }, teachesSource="tame", spots={ {"Hillsbrad Foothills", 65.22, 51.32} }, zones={ "Hillsbrad Foothills" } },
     [2385] = { name="Feral Mountain Lion", family="Cat", levelMin=27, levelMax=28, speed=1.2, speedSource="tame", teaches={ {"Cower", 3}, {"Faster Attack", 6} }, teachesSource="tame", spots={ {"Hillsbrad Foothills", 60.03, 52.06} }, zones={ "Hillsbrad Foothills" } },
     [2408] = { name="Snapjaw", family="Turtle", levelMin=30, levelMax=30, speed=2, speedSource="tame", teaches={ {"Bite", 4}, {"Shell Shield", 1} }, teachesSource="tame", spots={ {"Alterac Mountains", 29.97, 39.75} }, zones={ "Alterac Mountains" } },

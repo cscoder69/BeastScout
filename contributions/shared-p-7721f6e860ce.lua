@@ -1,0 +1,14 @@
+-- Shared in game by another BeastScout player, synced by tools/sync_local.py.
+-- Only beasts at least two players agreed on. Kept until that player reports again.
+-- author: p-7721f6e860ce
+    [922] = { name="Silt Crawler", family="Crab", levelMin=40, levelMax=41, speed=2, speedSource="tame", teaches={ {"Claw", 6}, {"Pinch", 3} }, teachesSource="tame", spots={ {"Swamp of Sorrows", 80.17, 4.96} }, zones={ "Swamp of Sorrows" } },
+    [1087] = { name="Sawtooth Snapper", family="Crocolisk", levelMin=41, levelMax=42, speed=2, speedSource="tame", teaches={ {"Bite", 6} }, teachesSource="tame", spots={ {"Swamp of Sorrows", 79.04, 11.62} }, zones={ "Swamp of Sorrows" } },
+    [2734] = { name="Ridge Stalker Patriarch", family="Cat", levelMin=40, levelMax=40, speed=1.3, speedSource="tame", teaches={ {"Dash", 2}, {"Faster Attack", 5}, {"Prowl", 2} }, teachesSource="tame", spots={ {"Badlands", 24.64, 72.83} }, zones={ "Badlands" } },
+    [5268] = { name="Ironfur Bear", family="Bear", levelMin=41, levelMax=42, speed=2, speedSource="tame", teaches={ {"Claw", 6}, {"Swipe", 3} }, teachesSource="tame", spots={ {"Feralas", 87.26, 42.31} }, zones={ "Feralas" } },
+    [5286] = { name="Longtooth Runner", family="Wolf", levelMin=40, levelMax=41, speed=2, speedSource="tame", teaches={ {"Bite", 6}, {"Dash", 2}, {"Furious Howl", 3} }, teachesSource="tame", spots={ {"Feralas", 86.03, 44.15} }, zones={ "Feralas" } },
+    [8958] = { name="Angerclaw Mauler", family="Bear", levelMin=49, levelMax=50, speed=2, speedSource="tame", teaches={ {"Claw", 7}, {"Swipe", 4} }, teachesSource="tame", spots={ {"Felwood", 39.02, 58.67} }, zones={ "Felwood" } },
+    [255851] = { name="Mature Paletusk", family="Boar", levelMin=38, levelMax=39, speed=2, speedSource="tame", teaches={ {"Charge", 4} }, teachesSource="tame", spots={ {"Riverglades", 72.05, 49.98} }, zones={ "Riverglades" } },
+    [259046] = { name="Freshwater Crocolisk", family="Crocolisk", levelMin=38, levelMax=39, speed=2, speedSource="tame", teaches={ {"Dismember", 3} }, teachesSource="tame", spots={ {"Riverglades", 59.31, 42.85} }, zones={ "Riverglades" } },
+    [259267] = { name="Plains Coyote", family="Wolf", levelMin=36, levelMax=37, speed=2, speedSource="tame", teaches={ {"Bite", 5} }, teachesSource="tame", spots={ {"Riverglades", 55.14, 89.66} }, zones={ "Riverglades" } },
+    [263343] = { name="Low Plains Buzzard", family="Carrion Bird", levelMin=37, levelMax=38, speed=2, speedSource="tame", teaches={ {"Claw", 5} }, teachesSource="tame", spots={ {"Riverglades", 55.93, 56.76} }, zones={ "Riverglades" } },
+    [263348] = { name="Roving Tallstrider", family="Tallstrider", levelMin=37, levelMax=38, speed=2, speedSource="tame", teaches={ {"Cower", 4}, {"Dust Cloud", 3} }, teachesSource="tame", spots={ {"Riverglades", 66.5, 44.52} }, zones={ "Riverglades" } },
