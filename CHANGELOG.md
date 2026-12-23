@@ -1,5 +1,9 @@
 # BeastScout changelog
 
+## Unreleased
+
+- Your own pet's tooltip now says where to go for each skill it could learn from a tame, suggested by a player on CurseForge: the best rank for its level, and the closest beast that teaches it with its zone. Outdoor beasts come before dungeon ones.
+
 ## 0.14.17
 
 - New from players' tames, and not in the Handbook: Old Rusthowl on Mount Hyjal (Bite 8, Faster Attack 5, Furious Howl 4: a 1.3 wolf), Wildplains Huntress in the Riverglades (Cower 4, Faster Attack 5: a 1.3 cat) and what Young Paletusk teaches (Charge 4).

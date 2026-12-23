@@ -1683,30 +1683,57 @@ function ns.TrainOptions(pet, free)
 end
 
 -- The best rank of each skill that beasts up to your level teach and a pet of
--- this level can learn: { [ability] = rank }. It looks through every beast, so
--- the answer is kept a while: tooltips rebuild several times a second.
+-- this level can learn: { [ability] = rank }, and who teaches it at that rank:
+-- { [ability] = { npcId } }. It looks through every beast, so the answer is
+-- kept a while (until you change zone, for the closest beast): tooltips
+-- rebuild several times a second.
 local tameable = {}
 local function TameableRanks(playerLevel, petLevel)
-    local key, now = playerLevel .. "|" .. petLevel, GetTime()
+    local key, now = playerLevel .. "|" .. petLevel .. "|" .. (ns.CurrentZoneName() or "?"), GetTime()
     if tameable.key == key and now - tameable.at < 60 then return tameable.ranks end
-    local ranks = {}
+    local ranks, teachers = {}, {}
     for npcId in pairs(AllIds()) do
         local low = LevelRange(npcId)
         if low > 0 and low <= playerLevel then
             for _, t in ipairs(ns.Lookup(npcId, ns.TeachesOf) or {}) do
                 local needs = RankNeeds(t[1], t[2])
-                if not NEVER[t[1]] and t[2] > (ranks[t[1]] or 0) and (not needs or needs <= petLevel) then
-                    ranks[t[1]] = t[2]
+                if not NEVER[t[1]] and t[2] >= (ranks[t[1]] or 0) and (not needs or needs <= petLevel) then
+                    if t[2] > (ranks[t[1]] or 0) then ranks[t[1]], teachers[t[1]] = t[2], {} end
+                    table.insert(teachers[t[1]], npcId)
                 end
             end
         end
     end
-    tameable = { key = key, at = now, ranks = ranks }
+    tameable = { key = key, at = now, ranks = ranks, teachers = teachers, closest = {} }
     return ranks
 end
 
+-- How well a beast can be placed: 1 a known distance, 2 an outdoor zone (another
+-- continent), 3 a dungeon, 4 nowhere known.
+local function Placed(m)
+    if m.sortDist then return 1 end
+    if not m.where then return 4 end
+    return ns.ZONE_MAP_IDS[m.where:match("^[^,]+")] and 2 or 3
+end
+
+-- The closest beast teaching an ability at the rank TameableRanks gave.
+local function ClosestTeacher(ability)
+    if not tameable.closest[ability] then
+        local here, list = Here(), {}
+        for i, npcId in ipairs(tameable.teachers[ability]) do list[i] = Describe(npcId, here) end
+        table.sort(list, function(a, b)
+            if Placed(a) ~= Placed(b) then return Placed(a) < Placed(b) end
+            if a.sortDist ~= b.sortDist then return a.sortDist < b.sortDist end
+            return a.name < b.name
+        end)
+        tameable.closest[ability] = list[1]
+    end
+    return tameable.closest[ability]
+end
+
 -- What this pet could learn at its level once you tame a beast for it: only
--- ranks better than it knows and than Beast Training already offers it.
+-- ranks better than it knows and than Beast Training already offers it. Each
+-- comes with the closest beast that teaches it (o.beast), closest first.
 function ns.TameOptions(pet)
     local out = {}
     for ability, rank in pairs(TameableRanks(UnitLevel("player") or 0, pet.level or 0)) do
@@ -1716,9 +1743,16 @@ function ns.TameOptions(pet)
             local needs = RankNeeds(ability, r)
             if r >= rank and (not needs or needs <= (pet.level or 0)) then trainable = true end
         end
-        if o and o.learnable and not trainable then out[#out + 1] = o end
+        if o and o.learnable and not trainable then
+            o.beast = ClosestTeacher(ability)
+            out[#out + 1] = o
+        end
     end
-    table.sort(out, function(a, b) return a.ability < b.ability end)
+    table.sort(out, function(a, b)
+        local x, y = a.beast.sortDist or math.huge, b.beast.sortDist or math.huge
+        if x ~= y then return x < y end
+        return a.ability < b.ability
+    end)
     return out
 end
 
@@ -1779,10 +1813,15 @@ local function AddPetTraining(tooltip, pet)
     end
 end
 
+-- Where to go for each skill: "Claw 4 (10 TP) in Duskwood: Black Ravager (24-25)".
 local function AddPetTames(tooltip, pet)
     local options = ns.TameOptions(pet)
-    if #options > 0 then
-        tooltip:AddLine("Could learn from a tame: " .. SkillList(options), 1, 1, 1, true)
+    if #options == 0 then return end
+    tooltip:AddLine("Could learn from a tame:", 1, 1, 1)
+    for _, o in ipairs(options) do -- no family has more than five
+        local m = o.beast
+        tooltip:AddLine("  " .. ns.UPGRADE_COLOR .. SkillList({ o }) .. "|r" .. (m.where and (" in " .. m.where) or "")
+            .. ": " .. m.name .. GREY .. " (" .. Levels(m) .. ")|r", 1, 1, 1, true)
     end
 end
 
