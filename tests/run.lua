@@ -2769,6 +2769,16 @@ do
     check("button: a long label widens it", width == 13 * 7 + 16, width)
     CreateFrame = realFrame
 
+    -- A title that wraps pushes the rows down, and a full list still fits.
+    local function rows(height)
+        local at, f = {}, { title = { GetStringHeight = function() return height end }, rows = {} }
+        for i = 1, 14 do f.rows[i] = { SetPoint = function(_, _, _, y) at[i] = y end } end
+        ns.PlaceRows(f)
+        return at
+    end
+    check("list: a one-line title leaves the rows alone", rows(14)[1] == -138 and rows(14)[14] == -385)
+    check("list: a wrapped title pushes them down", rows(30)[1] == -150 and rows(30)[14] >= -385, rows(30)[14])
+
     -- Every translation keeps its key's placeholders, in the same order.
     local function Placeholders(text)
         local out = {}
