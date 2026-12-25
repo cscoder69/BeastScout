@@ -206,6 +206,42 @@ def main():
                                        families, abilities, {}, held)
     bundled = {i for beasts in disputed.values() for i in beasts}
 
+    # A pet's speed, sent without skills: counted on its own.
+    def pet(speed, source=None, ability=None, rank=None):
+        r = {"name": "Dispute Cat", "family": "Cat", "speed": speed, "pet": True}
+        if source:
+            r.update(source=source, teaches=[[ability, rank]])
+        return r
+    pets = {
+        7001: {"A": pet(1.2), "B": pet(1.2)},
+        7002: {"A": pet(1.2)},
+        7003: {"A": pet(1.2), "B": pet(1.2), "C": pet(1.3), "D": pet(1.3)},
+        7004: {"A": pet(1.2), "B": pet(1.2), "C": pet(1.2), "D": pet(1.2), "E": pet(1.2),
+               "F": rep("lore", "Bite", 2), "G": rep("lore", "Bite", 2)},
+        7005: {"A": pet(1.2), "B": pet(1.2, "tame", "Faster Attack", 6)},
+        7006: {"~A": pet(1.2), "~B": pet(1.2)},
+    }
+    kept_tame = {7007: {"#" + sync_local.author_hash("wow:A", "salt"):
+                        dict(sync_local.shared_beast(pet(1.2, "tame", "Faster Attack", 6))),
+                        "#p-zzz": dict(sync_local.shared_beast(pet(1.2, "tame", "Faster Attack", 6)))}}
+    pets[7007] = {"A": pet(1.2)}
+    from_pets = sync_local.shared_files([{"BeastScoutDB": {"guildReports": pets, "rankScale": 2}}], "salt",
+                                        families, abilities, {}, [], kept_tame)
+
+    def rows(npc_id):
+        return [(b["speed"], len(b["teaches"])) for bs in from_pets.values() for i, b in bs.items() if i == npc_id]
+    pet_checks = {
+        "two pets agree": rows(7001) == [(1.2, 0)] * 2,
+        "one pet isn't enough": rows(7002) == [],
+        "pets that disagree": rows(7003) == [],
+        "pets don't outvote Beast Lores' skills": sorted(rows(7004), key=str) == sorted([(1.2, 0)] * 5 + [(None, 1)] * 2, key=str),
+        "a pet and a lone tame: the speed only": rows(7005) == [(1.2, 0)] * 2,
+        "passed-on pet speeds aren't used": rows(7006) == [],
+        "a pet's speed doesn't drop that player's tame": rows(7007) == [(1.2, 1)] * 2,
+        "a saved pet speed is yours to share": sync_local.to_beast(
+            {"name": "X", "family": "Cat", "speed": 1.2, "speedSource": "pet"})["speedSource"] == "tame",
+    }
+
     # Pet readings: yours as one player, others hashed, junk dropped, old ones kept.
     stats_saved = [
         {"BeastScoutDB": {"petStats": {"Bear": {24: {"health": 1081, "armor": 1416, "loyalty": 3,
@@ -359,6 +395,7 @@ def main():
         and fix([("Faster Attack", 5)], [("Faster Attack", 5)])[0] == [("Faster Attack", 5)]
         and fix([("Faster Attack", 6)], [])[0] == [("Faster Attack", 6)])
 
+    checks.update({"pet speed: " + k: v for k, v in pet_checks.items()})
     for name, ok in checks.items():
         print(("ok   " if ok else "FAIL ") + name)
     if not all(checks.values()):

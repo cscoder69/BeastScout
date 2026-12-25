@@ -20,7 +20,7 @@ Every value says where it came from: *(you, tamed)*, *(players, tamed x3)* or *(
 
 Hover your own pet for its **loyalty** (with its level), **happiness** and whether loyalty is rising, and **training points**, including what the next loyalty step is worth.
 
-It also shows your pet's **attack speed**, **what it eats** (green: you carry food for it), **what it can train** now with its free points, and **what it could learn from a tame** at its level. Each part can be turned off in the settings.
+It also shows your pet's **attack speed**, **what it eats** (green: you carry food for it), **what it can train** now with its free points, and **what it could learn from a tame** at its level, with the zone and beast to go to. Each part can be turned off in the settings.
 
 ## The BeastScout window
 
@@ -49,7 +49,7 @@ BeastScout remembers the food and drink of every vendor you open, and **/beastsc
 
 ## Data that gets better as you play
 
-BeastScout records what it sees: your tames (the pet's real abilities) and your Beast Training list with real costs. Your own observations override the bundled data. Share them with **/beastscout export** and they're merged into everyone's next update. BeastScout players online also share with each other in game automatically, guild or not (**/beastscout sharing** turns it off). Sharing through export is private: your name isn't stored with your data, and your submission is deleted once it's merged.
+BeastScout records what it sees: your tames (the pet's real abilities), the attack speed of the beasts behind pets you already have, and your Beast Training list with real costs. Your own observations override the bundled data. Share them with **/beastscout export** and they're merged into everyone's next update. BeastScout players online also share with each other in game automatically, guild or not (**/beastscout sharing** turns it off). Sharing through export is private: your name isn't stored with your data, and your submission is deleted once it's merged.
 
 Built-in data: beast data from **Hunter's Handbook** by Wood (GPLv3), family abilities from Seemeta, Classic family bonuses from Highground Gaming. Thanks to all of them.
 

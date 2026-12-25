@@ -46,7 +46,7 @@ ns.LOCALES.ptBR = {
     ["Skills it can train now"] = "Habilidades que pode treinar agora",
     ["What %s can teach it at its level, and what it needs more training points for."] = "O que %s pode ensinar no nível dele, e o que precisa de mais pontos de treinamento.",
     ["Skills it could learn from a tame"] = "Habilidades que aprenderia com uma doma",
-    ["Better ranks for its level that you'd have to tame a beast for first."] = "Níveis melhores para o nível dele que exigem domar uma fera antes.",
+    ["Better ranks for its level that you'd have to tame a beast for first, with the closest one's zone."] = "Níveis melhores para o nível dele que exigem domar uma fera antes, com a zona da mais próxima.",
     ["Item tooltips"] = "Dicas de itens",
     ["Whether your pet eats an item"] = "Se seu mascote come um item",
     ["On food in your bags, while your pet is out."] = "Na comida das suas bolsas, enquanto o mascote está invocado.",
@@ -98,6 +98,7 @@ ns.LOCALES.ptBR = {
     ["%s, %s x%d"] = "%s, %s x%d",
     ["Handbook"] = "Handbook",
     ["tamed"] = "domada",
+    ["from a pet"] = "de um mascote",
 
     -- Chat
     ["nothing to export yet. Target beasts out of combat, or tame one."] = "nada para exportar ainda. Selecione feras fora de combate, ou dome uma.",
@@ -240,7 +241,7 @@ ns.LOCALES.ptBR = {
     ["your pet"] = "seu mascote",
     ["nothing at your level would teach %s anything new."] = "nada no seu nível ensinaria algo novo para %s.",
     ["Don't suggest %s for %s"] = "Não sugerir %s para %s",
-    ["best upgrades for %s (pet level %s), by skill, closest first"] = "melhores melhorias para %s (mascote nível %s), por habilidade, mais próximas primeiro",
+    ["best upgrades for %s (pet level %s), by skill, closest first"] = "melhorias para %s (nível %s), por habilidade, mais próximas primeiro",
     ["Greyed: %s is too young to learn it yet."] = "Em cinza: %s ainda é novo demais para aprender.",
     ["Not suggested for %s: %s (/beastscout ignore)."] = "Não sugeridas para %s: %s (/beastscout ignore).",
     ["Open %s once so BeastScout knows what you can already teach."] = "Abra %s uma vez para o BeastScout saber o que você já pode ensinar.",
@@ -296,7 +297,8 @@ ns.LOCALES.ptBR = {
     ["Open %s once to see here what it can train."] = "Abra %s uma vez para ver aqui o que ele pode treinar.",
     ["Can train: %s"] = "Pode treinar: %s",
     ["Not enough training points: %s"] = "Faltam pontos de treinamento: %s",
-    ["Could learn from a tame: %s"] = "Poderia aprender domando: %s",
+    ["Could learn from a tame:"] = "Poderia aprender domando:",
+    ["%s in %s"] = "%s em %s",
     ["%s (%s of 6)"] = "%s (%s de 6)",
     ["Loyalty"] = "Lealdade",
     ["unknown"] = "desconhecida",
@@ -327,6 +329,7 @@ ns.LOCALES.ptBR = {
 
     -- Collect.lua
     ["recorded tame of %s."] = "doma de %s registrada.",
+    ["recorded %s's attack speed from your pet %s: %s."] = "velocidade de ataque de %s registrada a partir do seu mascote %s: %s.",
     ["no passive"] = "nenhuma passiva",
     ["corrected your tame of %s: %s (it showed %s at first)."] = "sua doma de %s foi corrigida: %s (no início aparecia %s).",
     [", attack speed %s"] = ", velocidade de ataque %s",

@@ -15,11 +15,11 @@ Hover over your own pet to see:
 - **what it eats**, with the kinds you carry food for in green
 - its **loyalty**, **happiness** (and whether loyalty is rising) and **free training points**
 - **what it can train** at Beast Training at its level, and what it needs more points for (open Beast Training once so BeastScout knows your skills)
-- **what it could learn from a tame:** better ranks for its level that you'd have to tame a beast for first
+- **what it could learn from a tame:** the best rank of each skill for its level that you'd have to tame a beast for first, with the closest beast and its zone, e.g. `Bite 4 (10 TP) in Duskwood`, `Black Ravager (24-25)`
 
 Each of these can be turned off in the settings.
 
-The extra lines only show up for hunters. No other addon is needed. It works on any client language: names from the game are matched by spell and map IDs, though BeastScout's own labels are in English.
+The extra lines only show up for hunters. No other addon is needed. BeastScout's own text is in English or Brazilian Portuguese. It works on any client language: names from the game are matched by spell and map IDs, though BeastScout's own labels are in English.
 
 ## What it looks like
 
@@ -46,7 +46,7 @@ Go (or a [Waypoint] link in chat) puts a waypoint on your map, and it clears its
 
 BeastScout's own data comes first; Hunter's Handbook only fills in what we haven't tracked yet. The tooltip says where each value came from, e.g. `1.5 (players, tamed x3)`.
 
-1. **You:** what BeastScout recorded on your account but you haven't shared yet. It's used over the community data only when it's at least as reliable (a tame beats Beast Lore). Shown as `(you)`, `(you, tamed)` or `(you, Beast Lore)`.
+1. **You:** what BeastScout recorded on your account but you haven't shared yet. It's used over the community data only when it's at least as reliable (a tame beats Beast Lore). Shown as `(you)`, `(you, tamed)`, `(you, Beast Lore)`, or `(you, from a pet)` for an attack speed read from a pet you already had.
    - **Taming:** right after Tame Beast, it reads your new pet's abilities, and its speed from its Faster/Slower Attack rank. This is the most reliable source. For two weeks after a tame BeastScout keeps checking that pet, and corrects the tame (and tells you) if its passive reads differently later.
    - **Beast Lore:** it reads ability ranks from the beast's tooltip after you cast Beast Lore. Since Forever's November 2026 patches, Beast Lore no longer lists a beast's skills, so in practice only tames add them now.
 2. **Players:** BeastScout's own data in `Community.lua`: every observation we've accepted, including yours once shared. Shown with how it was observed and how many reports agree, e.g. `(players, tamed x3)`.

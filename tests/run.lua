@@ -1121,8 +1121,39 @@ do
     -- Bite 2 is new (4), Claw 2 refunds Claw 1 (4 - 1), Growl 2 is free; Great Stamina 2 needs level 12.
     check("my pet: what it can train", t:find(GREEN .. "Can train: Bite 2 (4 TP), Claw 2 (3 TP), Great Stamina 1 (5 TP), "
         .. "Growl 2 (free), Natural Armor 1 (1 TP)|r", 1, true), t)
-    check("my pet: skills to tame for, not ones it can train", t:find("Could learn from a tame: Cower 1 (8 TP)", 1, true)
-        and not t:match("from a tame:[^\n]*Bite"), t)
+    local tames = t:match("Could learn from a tame:.*") or ""
+    check("my pet: skills to tame for, not ones it can train", tames:find(GREEN .. "Cower 1 (8 TP)|r in ", 1, true)
+        and not tames:find("Bite", 1, true), t)
+    do -- the closest beast with the best rank, and its zone
+        local saveCommunity, saveMap, savePoint, saveTrainer = ns.COMMUNITY, C_Map, UiMapPoint, BeastScoutDB.trainer
+        C_Map, UiMapPoint, BeastScoutDB.trainer = mapFake, pointFake, nil -- in Dun Morogh at 33, 43
+        local function beast(name, zone, x, rank, low)
+            return { name = name, family = "Cat", levelMin = low or 9, levelMax = 10, teaches = { { "Cower", rank } },
+                teachesSource = "tame", spots = { { zone, x, 43 } }, zones = { zone } }
+        end
+        ns.COMMUNITY = { [990001] = beast("Far Cat", "Elwynn Forest", 33, 1), [990002] = beast("Near Cat", "Dun Morogh", 34, 1),
+            [990003] = beast("Older Cat", "Dun Morogh", 33, 1, 40) }
+        check("my pet: the closest beast to tame, with its zone",
+            hover():find("Cower 1 (8 TP)|r in Dun Morogh | \n      " .. DIM .. "Near Cat (9-10)|r", 1, true), tooltipText())
+        -- A pet of 15 can learn Cower 2: the better rank wins, however far.
+        ns.COMMUNITY[990004] = beast("Best Cat", "Elwynn Forest", 90, 2)
+        units.pet.level = 15
+        check("my pet: the highest rank it can learn beats a closer one",
+            hover():find("Cower 2 (10 TP)|r in Elwynn Forest | \n      " .. DIM .. "Best Cat", 1, true), tooltipText())
+        units.pet.level = 10
+        -- With no distances, an outdoor zone still beats a dungeon.
+        C_Map = nil
+        ns.COMMUNITY = { [990005] = beast("A Deep Cat", "Blackfathom Deeps", 33, 1), [990006] = beast("Outdoor Cat", "Duskwood", 33, 1) }
+        local saveHandbook = ns.HANDBOOK
+        ns.HANDBOOK = {}
+        check("my pet: an outdoor beast before a dungeon one", hover():find("in Duskwood | \n      " .. DIM .. "Outdoor Cat", 1, true), tooltipText())
+        -- Also when the game names its zones in another language.
+        C_Map = { GetMapInfo = function(id) return { mapID = id, name = "Zona " .. id } end }
+        check("my pet: outdoor before dungeon with translated zone names",
+            hover():find("in Zona " .. ns.ZONE_MAP_IDS["Duskwood"] .. " | \n      " .. DIM .. "Outdoor Cat", 1, true), tooltipText())
+        ns.HANDBOOK = saveHandbook
+        ns.COMMUNITY, C_Map, UiMapPoint, BeastScoutDB.trainer = saveCommunity, saveMap, savePoint, saveTrainer
+    end
     points = { 10, 7 } -- 3 free
     t = hover()
     check("my pet: too few points", t:find("Can train: Claw 2 (3 TP), Growl 2 (free), Natural Armor 1", 1, true)
@@ -2709,8 +2740,146 @@ do
     units.pet, petSpells = savePet, saveSpells
 end
 
+-- The attack speed of the beast behind a pet you already have.
+do
+    local saveNpcs, saveLinks, savePets = BeastScoutDB.npcs, BeastScoutDB.tamedPets, BeastScoutDB.pets
+    local saveGuild, saveReports, saveStable = BeastScoutDB.guild, BeastScoutDB.guildReports, C_StableInfo
+    BeastScoutDB.npcs, BeastScoutDB.tamedPets, BeastScoutDB.pets = {}, {}, {}
+    BeastScoutDB.guild, BeastScoutDB.guildReports = {}, {}
+    local shared, slot1 = {}, nil
+    local realQueue = ns.QueueShare
+    ns.QueueShare = function(id) shared[#shared + 1] = id end
+    C_StableInfo = { GetStablePetInfo = function(i) if i == 1 then return slot1 end end }
+    local function out(name, family, level, creatureID, spells, guid)
+        units.pet = { name = name, family = family, level = level, guid = guid or ("Pet-0-1-2-3-165189-" .. name) }
+        slot1 = { name = name, familyName = family, level = level, creatureID = creatureID }
+        petSpells = spells
+    end
+    local function twice() ns.RememberPet() now = now + 5 ns.RememberPet() end
+    local npcs = BeastScoutDB.npcs
+
+    out("Buffy", "Cat", 28, 2385, { { "Cower", "Rank 3" }, { "Faster Attack VI", "" } })
+    ns.RememberPet()
+    check("pet speed: one reading isn't enough", npcs[2385] == nil)
+    ns.RememberPet()
+    check("pet speed: nor two at once", npcs[2385] == nil)
+    now = now + 5
+    ns.RememberPet()
+    local r = npcs[2385]
+    check("pet speed: Buffy's beast", r and r.name == "Feral Mountain Lion" and r.speed == 1.2 and r.speedSource == "pet")
+    check("pet speed: skills aren't recorded, nor where you stand", r and not r.teaches and not r.zones and not r.spots)
+    check("pet speed: shared once", #shared == 1 and shared[1] == 2385)
+    twice()
+    check("pet speed: the same again changes nothing", #shared == 1)
+    petSpells = { { "Cower", "Rank 3" } }
+    twice()
+    check("pet speed: a passive not listed yet doesn't undo it", npcs[2385].speed == 1.2)
+    ns.FixTameSpeeds()
+    units.target = { name = "Feral Mountain Lion", family = "Cat", level = 28, guid = "Creature-0-1-2-3-2385-0000ABCD" }
+    ns.Observe("target")
+    units.target = nil
+    check("pet speed: kept after a reload and a sighting", npcs[2385].speed == 1.2 and npcs[2385].speedSource == "pet")
+
+    out("River", "Bear", 26, 259388, { { "Swipe", "Rank 1" }, { "Faster Attack II", "" } })
+    twice()
+    check("pet speed: River's beast", npcs[259388] and npcs[259388].name == "Mystmane" and npcs[259388].speed == 1.6)
+
+    npcs[259388] = { name = "Mystmane", family = "Bear", teachesSource = "tame", speedSource = "tame", speed = 1.6,
+        teaches = { { "Faster Attack", 2 } } }
+    local before = #shared
+    twice()
+    check("pet speed: your own tame stands", npcs[259388].speedSource == "tame" and #shared == before)
+
+    npcs[259388] = nil
+    slot1.name = "Buffy"
+    twice()
+    check("pet speed: the stable still showing another pet", npcs[259388] == nil)
+    out("River", "Cat", 26, 259388, { { "Bite", "Rank 1" } })
+    twice()
+    check("pet speed: a family that doesn't match", npcs[259388] == nil)
+    out("River", "Bear", 26, 9999999, { { "Bite", "Rank 1" } })
+    twice()
+    check("pet speed: a beast we have no name for", npcs[9999999] == nil)
+    out("River", "Bear", 26, 259388, {})
+    twice()
+    check("pet speed: an empty spellbook says nothing", npcs[259388] == nil)
+    slot1 = nil
+    petSpells = { { "Bite", "Rank 1" } }
+    twice()
+    check("pet speed: no stable info", npcs[259388] == nil)
+    out("River", "Bear", 26, 259388, { { "Bite", "Rank 1" } })
+    twice()
+    check("pet speed: no passive is 2.0", npcs[259388] and npcs[259388].speed == 2.0)
+
+    -- A passive this client can't name isn't "no passive".
+    npcs[259388] = nil
+    local saveTexture = GetSpellTexture
+    GetSpellTexture = function() return 132150 end
+    out("River", "Bear", 26, 259388, { { "Ataque raro", "" } })
+    local _, _, unread = ns.ReadPetAbilities()
+    twice()
+    check("pet speed: an unreadable passive isn't 2.0", unread and npcs[259388] == nil)
+    GetSpellTexture = saveTexture
+
+    -- Sharing.
+    ns.QueueShare = realQueue
+    local msg = ns.EncodeRecord(2385, npcs[2385])
+    local id, rep = ns.DecodeRecord(msg)
+    check("pet speed: share round trip", id == 2385 and rep.speed == 1.2 and rep.pet and not rep.teaches, msg)
+    check("pet speed: sent with no skills and marked", msg:match("^R1;2385;[^;]+;Cat;28;28;;1%.2;;;2;p$"), msg)
+    check("pet speed: made-up speed rejected", ns.DecodeRecord("R1;2385;X;Cat;;;;1.23;;;2;p") == nil)
+    local _, both = ns.DecodeRecord(ns.EncodeRecord(2385, { name = "Feral Mountain Lion", family = "Cat", speed = 1.2,
+        speedSource = "pet", teaches = { { "Cower", 3 } }, teachesSource = "lore" }))
+    check("pet speed: sent along with a Beast Lore", both.source == "lore" and both.speed == 1.2 and both.teaches[1][2] == 3)
+    local tame = "R1;2385;Feral Mountain Lion;Cat;27;27;t;1.2;Cower3,Faster Attack6;;2"
+    check("tame shares are unchanged", ns.EncodeRecord(2385, { name = "Feral Mountain Lion", family = "Cat", levelMin = 27,
+        levelMax = 27, speed = 1.2, speedSource = "tame", teaches = { { "Cower", 3 }, { "Faster Attack", 6 } }, teachesSource = "tame" }) == tame)
+    ns.ReceiveRecord("Ann", tame)
+    ns.ReceiveRecord("Ann", msg)
+    local g = BeastScoutDB.guild[2385]
+    check("pet speed: doesn't replace the same player's tame", g.teaches and #g.teaches == 2 and g.speedReports == 1)
+    ns.ReceiveRecord("Bob", msg)
+    g = BeastScoutDB.guild[2385]
+    check("pet speed: another player's counts", g.speedReports == 2 and g.teachesReports == 1, g.speedReports)
+
+    npcs[2385] = nil
+    BeastScoutDB.guild, BeastScoutDB.guildReports = {}, {}
+    ns.ReceiveRecord("Bob", msg) ns.ReceiveRecord("Cat", msg)
+    local passed = ns.PassOnRecord(2385)
+    local _, relay = ns.DecodeRecord(ns.EncodeRecord(2385, passed, true))
+    check("pet speed: passed on once two agree", relay and relay.passed and relay.speed == 1.2)
+
+    units.pet, petSpells, C_StableInfo = nil, {}, saveStable
+    BeastScoutDB.npcs, BeastScoutDB.tamedPets, BeastScoutDB.pets = saveNpcs, saveLinks, savePets
+    BeastScoutDB.guild, BeastScoutDB.guildReports = saveGuild, saveReports
+end
+
 -- Translations ---------------------------------------------------------------------
 do
+    -- A label longer than its button widens it; a short one leaves it alone.
+    local realFrame, width = CreateFrame, nil
+    CreateFrame = function()
+        local label
+        return setmetatable({ SetText = function(_, t) label = t end, SetWidth = function(_, w) width = w end,
+            GetFontString = function() return { GetStringWidth = function() return #label * 7 end } end },
+            { __index = function(_, k) if k ~= "text" then return function() end end end })
+    end
+    ns.Look.Button({}, "My pets", 80)
+    check("button: a short label keeps its width", width == 80, width)
+    ns.Look.Button({}, "Configuracoes", 80)
+    check("button: a long label widens it", width == 13 * 7 + 16, width)
+    CreateFrame = realFrame
+
+    -- A title that wraps pushes the rows down, and a full list still fits.
+    local function rows(height)
+        local at, f = {}, { title = { GetStringHeight = function() return height end }, rows = {} }
+        for i = 1, 14 do f.rows[i] = { SetPoint = function(_, _, _, y) at[i] = y end } end
+        ns.PlaceRows(f)
+        return at
+    end
+    check("list: a one-line title leaves the rows alone", rows(14)[1] == -138 and rows(14)[14] == -385)
+    check("list: a wrapped title pushes them down", rows(30)[1] == -150 and rows(30)[14] >= -385, rows(30)[14])
+
     -- Every translation keeps its key's placeholders, in the same order.
     local function Placeholders(text)
         local out = {}

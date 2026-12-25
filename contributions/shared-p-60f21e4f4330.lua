@@ -8,3 +8,5 @@
     [2563] = { name="Plains Creeper", family="Spider", levelMin=32, levelMax=33, speed=2, speedSource="tame", teaches={ {"Bite", 5} }, teachesSource="tame", spots={ {"Arathi Highlands", 59.44, 49.96} }, zones={ "Arathi Highlands" } },
     [2732] = { name="Ridge Huntress", family="Cat", levelMin=38, levelMax=39, speed=2, speedSource="tame", teaches={ {"Cower", 4} }, teachesSource="tame", spots={ {"Badlands", 38, 52.16} }, zones={ "Badlands" } },
     [2734] = { name="Ridge Stalker Patriarch", family="Cat", levelMin=40, levelMax=40, speed=1.3, speedSource="tame", teaches={ {"Dash", 2}, {"Faster Attack", 5}, {"Prowl", 2} }, teachesSource="tame", spots={ {"Badlands", 19.15, 47.98} }, zones={ "Badlands" } },
+    [5286] = { name="Longtooth Runner", family="Wolf", levelMin=41, levelMax=41, speed=2, speedSource="tame", teaches={ {"Bite", 6}, {"Dash", 2}, {"Furious Howl", 3} }, teachesSource="tame", spots={ {"Feralas", 87.93, 43.58} }, zones={ "Feralas" } },
+    [5807] = { name="The Rake", family="Cat", speed=1.2, speedSource="tame" },

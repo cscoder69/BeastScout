@@ -5,6 +5,9 @@ local _, ns = ...
 --   tame: your new pet's spellbook right after Tame Beast (its speed comes
 --         from the Faster/Slower Attack rank in it, see ns.TameSpeed)
 --   lore: ability ranks read from the beast's tooltip after Beast Lore
+-- And for speed only:
+--   pet:  the Faster/Slower Attack of a pet you already have, for the beast it
+--         was tamed from (see LearnPetSpeed)
 -- A wild beast's own swing timer isn't recorded: the pet's comes from its
 -- Faster/Slower Attack passive instead (see ns.PASSIVE_SPEED).
 -- Stored in BeastScoutDB.npcs[npcId] = { name, family, levelMin, levelMax,
@@ -186,7 +189,7 @@ function ns.Observe(unit)
     local r = Record(npcId, UnitName(unit), family, not IsSecret(level) and level or nil)
     if IsRare(unit) then r.rare = true end
     -- Older versions saved the wild swing timer; it's misleading, so drop it.
-    if r.speedSource ~= "tame" then r.speed, r.speedSource = nil, nil end
+    if r.speedSource ~= "tame" and r.speedSource ~= "pet" then r.speed, r.speedSource = nil, nil end
 end
 
 -- "Bite 2", "Bite (Rank 2)", "Biss (Rang 2)", "Faster Attack III" -> rank.
@@ -417,6 +420,7 @@ local function WhichPassive(rank, family, swing)
     if swing < 1.95 then return "Faster Attack" end
 end
 
+-- Returns true when the pet has a passive we couldn't name.
 local function FindPassiveByIcon(spells, icons, found, family, swing)
     if found["Faster Attack"] or found["Slower Attack"] then return end
     local icon = SpellIcon(PASSIVE_ICON_SPELL)
@@ -429,20 +433,23 @@ local function FindPassiveByIcon(spells, icons, found, family, swing)
                 found[ability] = rank
                 return
             end
+            return true
         end
     end
 end
 
 -- What the pet out knows, keyed in English ({ [ability] = rank }), and its
--- spellbook as read.
+-- spellbook as read. The third value is true when it has a Faster or Slower
+-- Attack we couldn't read, so "no passive" can't be trusted.
 function ns.ReadPetAbilities()
     local spells, icons = PetSpellbook()
     local found = {}
     for _, spell in ipairs(spells) do FindAbilities(spell, found) end
+    local unread
     if next(icons) then
-        FindPassiveByIcon(spells, icons, found, ns.FamilyOf("pet"), UnitAttackSpeed and UnitAttackSpeed("pet"))
+        unread = FindPassiveByIcon(spells, icons, found, ns.FamilyOf("pet"), UnitAttackSpeed and UnitAttackSpeed("pet"))
     end
-    return found, spells
+    return found, spells, unread
 end
 
 -- The pet and its spellbook show up a moment after the tame lands. On the
@@ -582,6 +589,75 @@ local function CheckTamedPet(guid, key, known)
 end
 ns.CheckTamedPet = CheckTamedPet
 
+-- The beast behind a pet you already have: C_StableInfo's slot 1 is the pet
+-- that's out, and its creatureID is the beast it was tamed from (checked in
+-- game 2026-12-22: Buffy 2385 Feral Mountain Lion, River 259388 Mystmane).
+-- Returns npcId, or nil unless it's clearly the same pet as the unit.
+local function PetOrigin(name, level)
+    local get = C_StableInfo and C_StableInfo.GetStablePetInfo
+    if not get then return nil end
+    local ok, info = pcall(get, 1)
+    if not ok or type(info) ~= "table" then return nil end
+    local id = info.creatureID
+    for _, v in ipairs({ id or false, info.name or false, info.level or false }) do
+        if IsSecret(v) then return nil end
+    end
+    if type(id) ~= "number" or info.name ~= name or info.level ~= level then return nil end
+    return id
+end
+
+-- What we call a beast, when some source knows it as this family.
+local function BeastName(npcId, family)
+    for _, layer in ipairs({ ns.HANDBOOK or {}, ns.COMMUNITY or {}, BeastScoutDB.npcs, BeastScoutDB.guild or {} }) do
+        local r = layer[npcId]
+        if r and r.name and r.family then return r.family == family and r.name or nil end
+    end
+end
+
+-- Faster and Slower Attack only come with the tame and can't be trained, so
+-- any pet shows its beast's attack speed, however long ago it was tamed. Its
+-- other skills may have been trained since, so only the speed is recorded,
+-- and never over a tame you recorded. Right after a summon the stable or the
+-- spellbook can still show the last pet, so it takes two readings that agree,
+-- PET_SPEED_WAIT seconds apart.
+local PET_SPEED_WAIT = 4
+local petReading
+
+local function LearnPetSpeed(guid, name, family, level, known, unread)
+    if not guid or not next(known) or unread then return end
+    if pending and GetTime() - pending.at < 60 then return end -- a tame being recorded
+    local npcId = PetOrigin(name, level)
+    local beast = npcId and BeastName(npcId, family)
+    if not beast then return end
+    local r = BeastScoutDB.npcs[npcId]
+    if r and (r.teachesSource == "tame" or r.speedSource == "tame") then return end
+    local passive, rank = PassiveOf(known)
+    local speed = ns.TameSpeed(passive and { { passive, rank } } or { { "", 0 } })
+    if not speed or (r and r.speedSource == "pet" and r.speed == speed) then return end
+    -- A passive doesn't go away: one missing now was just not listed yet.
+    if not passive and r and r.speedSource == "pet" then return end
+
+    local key = table.concat({ guid, npcId, speed }, "|")
+    if not petReading or petReading.key ~= key then
+        petReading = { key = key, at = GetTime() }
+        ns.RecheckPet(PET_SPEED_WAIT + 1)
+        return
+    end
+    if GetTime() - petReading.at < PET_SPEED_WAIT then
+        ns.RecheckPet(PET_SPEED_WAIT + 1)
+        return
+    end
+    petReading = nil
+    if not r then
+        r = { name = beast, family = family }
+        BeastScoutDB.npcs[npcId] = r
+    end
+    r.name, r.family = r.name or beast, r.family or family
+    r.speed, r.speedSource = speed, "pet"
+    print("|cffabd473BeastScout|r: " .. ns.T("recorded %s's attack speed from your pet %s: %s.", beast, name, tostring(speed)))
+    if ns.QueueShare then ns.QueueShare(npcId) end
+end
+
 -- Read the pet again a moment after something may have changed it. The
 -- spellbook can show a fresh tame's real passive rank minutes later with no
 -- summon, fight or level in between (a Juvenile Snow Leopard, 2026-11-24), so
@@ -634,7 +710,7 @@ function ns.RememberPet()
     if not UnitExists("pet") then return end
     local name, family, level = UnitName("pet"), ns.FamilyOf("pet"), UnitLevel("pet")
     if not name or IsSecret(name) or not family or IsSecret(level) then return end
-    local known = ns.ReadPetAbilities()
+    local known, _, unread = ns.ReadPetAbilities()
     BeastScoutDB.pets = BeastScoutDB.pets or {}
     local key = ns.PetKey(name, family)
     if renaming and GetTime() - renaming.at > 120 then renaming = nil end
@@ -647,7 +723,9 @@ function ns.RememberPet()
     BeastScoutDB.pets[key] = { name = name, family = family, level = level, known = known, seen = time and time() or nil,
         petNumber = number }
     local guid = UnitGUID("pet")
-    CheckTamedPet(not IsSecret(guid) and guid or nil, key, known)
+    guid = not IsSecret(guid) and guid or nil
+    CheckTamedPet(guid, key, known)
+    LearnPetSpeed(guid, name, family, level, known, unread)
 end
 
 -- Your stable -------------------------------------------------------------------------
@@ -868,7 +946,7 @@ local function KnownTameable(npcId)
     if ns.HANDBOOK and ns.HANDBOOK[npcId] then return true end
     for _, layer in ipairs({ BeastScoutDB.npcs, ns.COMMUNITY or {} }) do
         local r = layer[npcId]
-        if r and (r.teachesSource == "tame" or r.speedSource == "tame") then return true end
+        if r and (r.teachesSource == "tame" or r.speedSource == "tame" or r.speedSource == "pet") then return true end
     end
     return false
 end
@@ -1196,7 +1274,7 @@ end
 function ns.ExportLines()
     local ids = {}
     for npcId, r in pairs(BeastScoutDB.npcs) do
-        local speed = r.speedSource == "tame" and r.speed
+        local speed = (r.speedSource == "tame" or r.speedSource == "pet") and r.speed
         if r.name and r.family and (speed or r.teaches) then table.insert(ids, npcId) end
     end
     table.sort(ids)
@@ -1207,7 +1285,7 @@ function ns.ExportLines()
         local parts = { "name=" .. LuaString(r.name), "family=" .. LuaString(r.family) }
         if r.levelMin then table.insert(parts, "levelMin=" .. r.levelMin) end
         if r.levelMax then table.insert(parts, "levelMax=" .. r.levelMax) end
-        if r.speed and r.speedSource == "tame" then
+        if r.speed and (r.speedSource == "tame" or r.speedSource == "pet") then
             table.insert(parts, "speed=" .. r.speed)
             table.insert(parts, 'speedSource="tame"')
         end

@@ -104,6 +104,7 @@ local function Text(parent, size, template)
     return fs
 end
 
+-- width is the least it gets: a longer label (a translation) widens it.
 local function Button(parent, text, width, height)
     local API = Daylight()
     local b
@@ -115,7 +116,9 @@ local function Button(parent, text, width, height)
         b:SetHeight(height or 22)
         Skin("button", b)
     end
-    b:SetWidth(width)
+    local label = b.text or (b.GetFontString and b:GetFontString())
+    local wide = type(label) == "table" and label.GetStringWidth and label:GetStringWidth()
+    b:SetWidth(math.max(width, (tonumber(wide) or 0) + 16))
     return b
 end
 
@@ -181,6 +184,18 @@ local function SavePosition(f)
     BeastScoutDB.ui = { point = point, relativePoint = relativePoint, x = x, y = y }
 end
 
+-- Rows start under the title. One long enough to wrap (some translations are)
+-- pushes them down; a pixel less between rows makes up for it, so a full
+-- list still ends in the same place.
+local function PlaceRows(f)
+    local height = tonumber(f.title.GetStringHeight and f.title:GetStringHeight()) or 0
+    local extra = math.max(0, height - 18)
+    for i, row in ipairs(f.rows) do
+        row:SetPoint("TOPLEFT", 18, -138 - extra - (i - 1) * (extra > 0 and 18 or 19))
+    end
+end
+ns.PlaceRows = PlaceRows
+
 local function Show(result)
     local f = frame
     for _, row in ipairs(f.rows) do row:Hide() end
@@ -195,6 +210,7 @@ local function Show(result)
     end
     f.title:SetText(result.title:sub(1, 1):upper() .. result.title:sub(2))
     Color(f.title, "TITLE")
+    PlaceRows(f)
     for i, data in ipairs(result.rows) do
         local row = f.rows[i]
         if not row then break end

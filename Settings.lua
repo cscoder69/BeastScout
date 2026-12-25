@@ -72,7 +72,7 @@ ns.SETTINGS = {
     TooltipSetting("pet", "Loyalty, happiness and training points", "And what the next loyalty step is worth."),
     TooltipSetting("petTrain", "Skills it can train now", "What %s can teach it at its level, and what it needs more training points for.",
         { "Beast Training" }),
-    TooltipSetting("petTame", "Skills it could learn from a tame", "Better ranks for its level that you'd have to tame a beast for first."),
+    TooltipSetting("petTame", "Skills it could learn from a tame", "Better ranks for its level that you'd have to tame a beast for first, with the closest one's zone."),
 
     { heading = "Item tooltips" },
     TooltipSetting("itemFood", "Whether your pet eats an item", "On food in your bags, while your pet is out."),

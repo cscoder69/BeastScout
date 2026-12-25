@@ -49,6 +49,9 @@ end
 
 -- Encoding ------------------------------------------------------------------------
 -- R1;npcId;name;family;levelMin;levelMax;source;speed;Bite2,Claw1;Zone,x,y
+-- After the zone: the rank scale, then "p" when the speed is from a pet's
+-- passive (a pet you already had) and not from the listed skills. Versions
+-- before 0.14.18 ignore such a speed, and a report with nothing else.
 -- P1;... is the same, passed on: what at least two other players agreed on.
 local PASSED = "P1"
 
@@ -65,7 +68,7 @@ end
 
 function ns.EncodeRecord(npcId, r, passed)
     if not (r and r.name and r.family) then return nil end
-    local speed = r.speedSource == "tame" and r.speed or nil
+    local speed = (r.speedSource == "tame" or r.speedSource == "pet") and r.speed or nil
     if not (speed or r.teaches) then return nil end
     local teaches = {}
     for _, t in ipairs(r.teaches or {}) do teaches[#teaches + 1] = Clean(t[1]) .. t[2] end
@@ -73,7 +76,18 @@ function ns.EncodeRecord(npcId, r, passed)
     local where = spot and (Clean(spot[1]) .. "," .. spot[2] .. "," .. spot[3]) or Clean(r.zones and r.zones[1])
     return table.concat({ passed and PASSED or VERSION, npcId, Clean(r.name), Clean(r.family), r.levelMin or "", r.levelMax or "",
         r.teaches and (r.teachesSource == "tame" and "t" or "l") or "", speed or "",
-        table.concat(teaches, ","), where, RANK_SCALE }, SEP)
+        table.concat(teaches, ","), where, RANK_SCALE,
+        speed and not (r.teaches and r.teachesSource == "tame") and "p" or nil }, SEP)
+end
+
+-- A speed some pet can have: 2.0, or a Faster/Slower Attack rank's.
+local function PassiveSpeed(n)
+    if n == ns.BASE_SPEED then return n end
+    for _, ranks in pairs(ns.PASSIVE_SPEED) do
+        for _, speed in pairs(ranks) do
+            if speed == n then return n end
+        end
+    end
 end
 
 local KNOWN_ABILITY
@@ -151,6 +165,10 @@ function ns.DecodeRecord(msg)
     -- Speed comes from a tame's passive, whatever swing timer the sender
     -- read (older versions sent it, haste buffs included).
     report.speed = report.source == "tame" and ns.TameSpeed(report.teaches) or nil
+    if f[12] == "p" and report.source ~= "tame" then
+        report.speed = PassiveSpeed(tonumber(f[8]))
+        report.pet = report.speed and true or nil
+    end
     if not (report.teaches or report.speed) then return nil end
     local zone, x, y = f[10]:match("^(.-),(%d+%.?%d*),(%d+%.?%d*)$")
     zone = zone or f[10]
@@ -311,6 +329,12 @@ function ns.ReceiveRecord(sender, msg)
     old = old and old[sender]
     if old and old.raw == msg then
         old.time = report.time -- the same report again (a catch-up): still current
+        return true
+    end
+    -- A pet's speed never replaces the same player's tame of that beast (after
+    -- a reinstall they may have the pet but no record of the tame).
+    if old and report.pet and old.source == "tame" then
+        old.time = report.time
         return true
     end
     -- One limit per player, whether they saw it or passed it on.
@@ -528,7 +552,7 @@ local function PassOnRecord(npcId)
     if (g.teachesReports or 0) >= 2 and not (mine and mine.teaches) then
         out.teaches, out.teachesSource = g.teaches, g.teachesSource
     end
-    if (g.speedReports or 0) >= 2 and not (mine and mine.speedSource == "tame") then
+    if (g.speedReports or 0) >= 2 and not (mine and (mine.speedSource == "tame" or mine.speedSource == "pet")) then
         out.speed, out.speedSource = g.speed, "tame"
     end
     if not (out.teaches or out.speed) then return nil end
@@ -716,7 +740,8 @@ local function CleanSavedReports()
             if IsMe(sender) or now - rep.time > REPORT_DAYS * 86400 then
                 by[sender] = nil
             else
-                rep.speed = rep.source == "tame" and ns.TameSpeed(rep.teaches) or nil
+                rep.speed = rep.source == "tame" and ns.TameSpeed(rep.teaches)
+                    or rep.pet and PassiveSpeed(rep.speed) or nil
                 if not (rep.teaches or rep.speed) then by[sender] = nil end
             end
         end

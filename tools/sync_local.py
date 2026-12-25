@@ -135,9 +135,9 @@ def to_beast(r):
         "family": r.get("family"),
         "levelMin": r.get("levelMin"),
         "levelMax": r.get("levelMax"),
-        # Only a fresh tame's swing timer means anything for the pet.
-        "speed": r.get("speed") if r.get("speedSource") == "tame" else None,
-        "speedSource": "tame" if r.get("speedSource") == "tame" else None,
+        # From a tame, or from a pet you already had: the same passive either way.
+        "speed": r.get("speed") if r.get("speedSource") in ("tame", "pet") else None,
+        "speedSource": "tame" if r.get("speedSource") in ("tame", "pet") else None,
         "teaches": [(t[0], int(t[1])) for t in r.get("teaches") or [] if len(t) == 2],
         "zones": list(r.get("zones") or [])[:3],
         "spots": [(sp[0], float(sp[1]), float(sp[2])) for sp in r.get("spots") or [] if len(sp) == 3][:4],
@@ -236,10 +236,13 @@ def shared_files(saved_list, salt, families, abilities, own=None, held=None, kep
                     reports.setdefault(npc_id, {})[sender] = fix_old_beast(b, handbook.get(npc_id)) if old_ranks else b
     for npc_id, by_key in (kept or {}).items():
         current = reports.setdefault(npc_id, {})
-        now = {("~" if s.startswith("~") else "") + "#" + author(s.lstrip("~")) for s in current}
+        now = {("~" if s.startswith("~") else "") + "#" + author(s.lstrip("~")): s for s in current}
         for key, b in by_key.items():
             if key not in now:
                 current[key] = b
+            elif b["teaches"] and not current[now[key]]["teaches"]:
+                # Only a pet's speed now (a reinstall, say): their skills still stand.
+                current[now[key]] = b
     out = {}
     for npc_id, by_sender in reports.items():
         # A tame that missed the passive other tames agree on gets it.
@@ -248,6 +251,9 @@ def shared_files(saved_list, salt, families, abilities, own=None, held=None, kep
                                                            [not s.startswith("~") for s in senders])))
         # First-hand reports, and passed-on ones (sender "~Name"), kept apart.
         groups = {False: {}, True: {}}
+        # Speeds without skills (a pet its player already had) are judged on
+        # their own: they say nothing about what the beast teaches. First-hand only.
+        pet_speeds = []
         # Several players can pass on the same first-hand report; it keeps its
         # spot, so relays with one spot are one source and count once.
         # Your own tame can come back to you passed on by others: not a new source.
@@ -256,6 +262,10 @@ def shared_files(saved_list, salt, families, abilities, own=None, held=None, kep
             if b["name"] and b["family"] and (b["speed"] or b["teaches"]) \
                     and not problems(npc_id, b, families, abilities):
                 passed = sender.startswith("~")
+                if not b["teaches"]:
+                    if not passed:
+                        pet_speeds.append((sender, b))
+                    continue
                 if passed and b["spots"]:
                     if b["spots"][0] in relayed:
                         continue
@@ -268,6 +278,8 @@ def shared_files(saved_list, salt, families, abilities, own=None, held=None, kep
                 for sender, b in members:
                     if b["speed"]:
                         speed_votes[passed].setdefault(b["speed"], set()).add(sender)
+        for sender, b in pet_speeds:
+            speed_votes[False].setdefault(b["speed"], set()).add(sender)
         # Passed-on data only when no first-hand agreement exists for the beast.
         # Players who disagree hold a beast back: an agreed list must outvote
         # every other one (a tame counting more than Beast Lore, as in game),
@@ -301,6 +313,17 @@ def shared_files(saved_list, salt, families, abilities, own=None, held=None, kep
                     out.setdefault(author(sender), {})[npc_id] = dict(b, passed=passed)
             if agreed:
                 break
+        # The speed most players saw, when a pet's is among them: also from
+        # those whose skill list nobody else has confirmed yet.
+        if pet_speeds:
+            votes = sorted(((len(s), v) for v, s in speed_votes[False].items()), reverse=True)
+            top, speed = votes[0]
+            if top >= MIN_AGREEING and (len(votes) == 1 or votes[1][0] < top):
+                rows = pet_speeds + [m for members in groups[False].values() for m in members]
+                for sender, b in rows:
+                    beasts = out.setdefault(author(sender), {}) if b["speed"] == speed else {}
+                    if b["speed"] == speed and (npc_id not in beasts or beasts[npc_id].get("passed")):
+                        beasts[npc_id] = dict(b, teaches=[], teachesSource=None, passed=False)
     return out
 
 
