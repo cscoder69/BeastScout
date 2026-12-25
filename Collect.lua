@@ -504,12 +504,55 @@ end
 
 -- Your pets --------------------------------------------------------------------------
 -- The game only shows a pet's skills while it's summoned, so remember each
--- pet whenever it's out: BeastScoutDB.pets["name|family"] = { name, family,
--- level, known = { [ability] = rank } }. Pets are keyed by name and family
--- because a pet's GUID can change between summons.
+-- pet whenever it's out: BeastScoutDB.pets[key] = { name, family, level,
+-- known = { [ability] = rank }, petNumber, owner }. A pet's GUID can change
+-- between summons, but the game gives each pet a number that never changes,
+-- not even on a rename (C_StableInfo's petNumber), so the key is that number
+-- and the owning character: "#7|Name - Realm" (the saved data is shared by
+-- every character on the account, and each has its own numbers). Without a
+-- number (older records, a game without C_StableInfo) the key is
+-- "name|family".
 
-function ns.PetKey(name, family)
+-- "Name - Realm" of the character playing.
+function ns.CharKey()
+    local name = UnitName and UnitName("player")
+    local realm = GetRealmName and GetRealmName()
+    if IsSecret(name) or IsSecret(realm) then return nil end
+    return tostring(name or "?") .. " - " .. tostring(realm or "?")
+end
+
+function ns.PetKey(name, family, number, owner)
+    if number then return "#" .. number .. "|" .. tostring(owner or ns.CharKey()) end
     return tostring(name) .. "|" .. tostring(family)
+end
+
+-- The number of the pet that's out: the stable's slot 1 is that pet (slots
+-- shift as pets are dismissed), so its name and level must match the unit.
+function ns.OutPetNumber(name, level)
+    local get = C_StableInfo and C_StableInfo.GetStablePetInfo
+    if not get then return nil end
+    local ok, info = pcall(get, 1)
+    if not ok or type(info) ~= "table" then return nil end
+    local number = info.petNumber
+    for _, v in ipairs({ number or false, info.name or false, info.level or false }) do
+        if IsSecret(v) then return nil end
+    end
+    if type(number) ~= "number" or info.name ~= name or (info.level and info.level ~= level) then return nil end
+    return number
+end
+
+-- The key of the pet that's out, or nil.
+function ns.OutPetKey()
+    if not UnitExists("pet") then return nil end
+    local name, family, level = UnitName("pet"), ns.FamilyOf("pet"), UnitLevel("pet")
+    if not name or IsSecret(name) or not family or IsSecret(level) then return nil end
+    return ns.PetKey(name, family, ns.OutPetNumber(name, level))
+end
+
+-- A record belongs to the character playing (or to nobody yet: saved
+-- before owners were kept).
+function ns.PetIsMine(r)
+    return r.owner == nil or r.owner == ns.CharKey()
 end
 
 -- Fresh tames: in case a tame's passive was read wrong (until 0.13.15 every
@@ -702,7 +745,7 @@ function ns.OnPetRename(newName)
     if not UnitExists("pet") or type(newName) ~= "string" or newName == "" then return end
     local oldName, family = UnitName("pet"), ns.FamilyOf("pet")
     if not oldName or IsSecret(oldName) or not family or oldName == newName then return end
-    renaming = { key = ns.PetKey(oldName, family), name = newName, family = family, at = GetTime() }
+    renaming = { key = ns.OutPetKey() or ns.PetKey(oldName, family), name = newName, family = family, at = GetTime() }
     ns.RecheckPet(1)
 end
 
@@ -712,16 +755,22 @@ function ns.RememberPet()
     if not name or IsSecret(name) or not family or IsSecret(level) then return end
     local known, _, unread = ns.ReadPetAbilities()
     BeastScoutDB.pets = BeastScoutDB.pets or {}
-    local key = ns.PetKey(name, family)
+    local number, owner = ns.OutPetNumber(name, level), ns.CharKey()
+    local key = ns.PetKey(name, family, number, owner)
     if renaming and GetTime() - renaming.at > 120 then renaming = nil end
     if renaming and renaming.name == name and renaming.family == family then
         ns.MovePet(renaming.key, key)
         renaming = nil
     end
-    local number = BeastScoutDB.pets[key] and BeastScoutDB.pets[key].petNumber
+    -- A record from before numbers were kept: this pet's, if no other
+    -- character owns it.
+    local old = BeastScoutDB.pets[ns.PetKey(name, family)]
+    if number and not BeastScoutDB.pets[key] and old and ns.PetIsMine(old) then
+        ns.MovePet(ns.PetKey(name, family), key)
+    end
     -- seen: when it was last out, so pets you've let go stop getting upgrade hints.
     BeastScoutDB.pets[key] = { name = name, family = family, level = level, known = known, seen = time and time() or nil,
-        petNumber = number }
+        petNumber = number, owner = owner }
     local guid = UnitGUID("pet")
     guid = not IsSecret(guid) and guid or nil
     CheckTamedPet(guid, key, known)
@@ -771,55 +820,47 @@ local function StableList()
 end
 ns.StableList = StableList
 
--- The record for one of the list's pets: by its number, else by name and
--- family (by name alone while the family's word isn't known, if only one
--- record has that name and no number yet).
-local function RecordFor(p)
-    local pets = BeastScoutDB.pets or {}
-    if p.petNumber then
-        for key, r in pairs(pets) do
-            if r.petNumber == p.petNumber then return key, r end
-        end
-    end
-    if p.family then
-        local key = ns.PetKey(p.name, p.family)
-        local r = pets[key]
-        if r and (not r.petNumber or not p.petNumber) then return key, r end
-        return
-    end
-    local found, foundKey
-    for key, r in pairs(pets) do
-        if r.name == p.name and not (r.petNumber and p.petNumber) then
-            if found then return end
-            found, foundKey = r, key
-        end
-    end
-    return foundKey, found
-end
-
--- Give each record its pet's number, and move a renamed pet's record to its
--- new name.
+-- Give each of the list's pets its numbered record: a record from before
+-- numbers were kept (by name and family, or by name alone while the
+-- family's word isn't known, if only one record has it) moves to the
+-- pet's number; a numbered one takes the pet's name, which follows a rename.
 local function LearnNumbers(list)
+    local pets, me = BeastScoutDB.pets, ns.CharKey()
     for _, p in ipairs(list) do
-        local key, r = RecordFor(p)
-        if r then
-            if p.petNumber then r.petNumber = p.petNumber end
-            if p.family and r.name ~= p.name then
-                local newKey = ns.PetKey(p.name, p.family)
-                if not (BeastScoutDB.pets or {})[newKey] then
-                    ns.MovePet(key, newKey)
-                    r.name = p.name
+        if p.petNumber then
+            local key = ns.PetKey(p.name, p.family, p.petNumber, me)
+            local r = pets[key]
+            if not r then
+                local oldKey
+                if p.family then
+                    local old = pets[ns.PetKey(p.name, p.family)]
+                    if old and ns.PetIsMine(old) then oldKey = ns.PetKey(p.name, p.family) end
+                else
+                    for k, old in pairs(pets) do
+                        if old.name == p.name and not old.petNumber and ns.PetIsMine(old) then
+                            if oldKey then oldKey = nil break end
+                            oldKey = k
+                        end
+                    end
                 end
+                if oldKey then
+                    ns.MovePet(oldKey, key)
+                    r = pets[key]
+                end
+            end
+            if r then
+                r.petNumber, r.owner, r.name = p.petNumber, me, p.name
+                r.family = p.family or r.family
             end
         end
     end
 end
 
--- The record is one of the list's pets.
+-- One of this character's records is one of the list's pets.
 local function Owned(list, r)
     for _, p in ipairs(list) do
-        if r.petNumber and p.petNumber then
-            if r.petNumber == p.petNumber then return true end
+        if r.petNumber then
+            if p.petNumber == r.petNumber then return true end
         elseif p.name == r.name and (not p.family or not r.family or p.family == r.family) then
             return true
         end
@@ -846,10 +887,12 @@ function ns.SyncStable(now)
     local function Prune(list)
         if #list < 2 and not stableOpen then return end
         local gone = {}
+        -- Only this character's own records: another hunter's pets aren't in
+        -- this stable, and a record with no owner yet waits until its pet is
+        -- seen again.
+        local me, outKey = ns.CharKey(), ns.OutPetKey()
         for key, r in pairs(BeastScoutDB.pets) do
-            local out = UnitExists("pet") and UnitName("pet")
-            local isOut = out and not IsSecret(out) and out == r.name and ns.FamilyOf("pet") == r.family
-            if not isOut and not Owned(list, r) then
+            if me and r.owner == me and key ~= outKey and not Owned(list, r) then
                 gone[#gone + 1] = r.name
                 BeastScoutDB.pets[key] = nil
             end
@@ -1087,7 +1130,7 @@ function ns.ReadBeastTraining()
     end
     local petName = UnitExists("pet") and UnitName("pet")
     BeastScoutDB.trainer = { skills = skills, at = time and time() or 0,
-        pet = petName and not IsSecret(petName) and ns.PetKey(petName, ns.FamilyOf("pet")) or nil }
+        pet = petName and not IsSecret(petName) and ns.OutPetKey() or nil }
     Debug("read Beast Training:", n, "entries")
 end
 
