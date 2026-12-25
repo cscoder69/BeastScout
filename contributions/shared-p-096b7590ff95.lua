@@ -5,3 +5,4 @@
     [2408] = { name="Snapjaw", family="Turtle", levelMin=30, levelMax=31, speed=2, speedSource="tame", teaches={ {"Bite", 4}, {"Shell Shield", 1} }, teachesSource="tame", spots={ {"Hillsbrad Foothills", 55.35, 52.99} }, zones={ "Hillsbrad Foothills" } },
     [4143] = { name="Sparkleshell Snapper", family="Turtle", levelMin=34, levelMax=35, speed=2, speedSource="tame", teaches={ {"Bite", 5} }, teachesSource="tame", spots={ {"Thousand Needles", 73.84, 80.04} }, zones={ "Thousand Needles" } },
     [4696] = { name="Scorpashi Snapper", family="Scorpid", levelMin=30, levelMax=31, speed=2, speedSource="tame", teaches={ {"Claw", 4}, {"Scorpid Poison", 2} }, teachesSource="tame", spots={ {"Desolace", 68.53, 17.86} }, zones={ "Desolace" } },
+    [263315] = { name="Ombassa", family="Cat", speed=1.6, speedSource="tame" },

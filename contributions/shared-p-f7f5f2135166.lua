@@ -11,3 +11,4 @@
     [259054] = { name="Wildplains Patriarch", family="Cat", levelMin=38, levelMax=39, speed=1.3, speedSource="tame", teaches={ {"Cower", 4}, {"Faster Attack", 5} }, teachesSource="tame", spots={ {"Riverglades", 57.15, 54.47} }, zones={ "Riverglades" } },
     [259055] = { name="Wildplains Huntress", family="Cat", levelMin=38, levelMax=39, speed=1.3, speedSource="tame", teaches={ {"Cower", 4}, {"Faster Attack", 5} }, teachesSource="tame", spots={ {"Riverglades", 60, 53.92} }, zones={ "Riverglades" } },
     [259388] = { name="Mystmane", family="Bear", levelMin=13, levelMax=13, speed=1.6, speedSource="tame", teaches={ {"Faster Attack", 2}, {"Swipe", 1} }, teachesSource="tame", spots={ {"Zephras Isle", 60.33, 34.33} }, zones={ "Zephras Isle" } },
+    [263315] = { name="Ombassa", family="Cat", levelMin=41, levelMax=41, speed=1.6, speedSource="tame", spots={ {"Riverglades", 60, 53.66} }, zones={ "Riverglades" } },
