@@ -508,17 +508,46 @@ end
 -- known = { [ability] = rank }, petNumber, owner }. A pet's GUID can change
 -- between summons, but the game gives each pet a number that never changes,
 -- not even on a rename (C_StableInfo's petNumber), so the key is that number
--- and the owning character: "#7|Name - Realm" (the saved data is shared by
--- every character on the account, and each has its own numbers). Without a
+-- and the owning character: "#7|Sylvia Featherstep" (the saved data is shared
+-- by every character on the account, and each has its own numbers). Without a
 -- number (older records, a game without C_StableInfo) the key is
 -- "name|family".
 
--- "Name - Realm" of the character playing.
+-- The character playing, by first and last name: Forever's realm name isn't
+-- stable (empty for a whole session, or "CAMWOW US1 Realm 3 PvE"), so it's
+-- left out. The last name shows a moment after login, so until then this is
+-- nil and nothing is saved under a partial name; a character with no last
+-- name is taken by its first name once it's had CHAR_NAME_WAIT seconds.
+local CHAR_NAME_WAIT = 20
+local charNameSince
+
+local function Usable(v)
+    return type(v) == "string" and v ~= "" and not IsSecret(v)
+end
+
 function ns.CharKey()
-    local name = UnitName and UnitName("player")
+    local first, second
+    if UnitFullName then first, second = UnitFullName("player") end
+    if not Usable(first) then first = UnitName and UnitName("player") end
+    if not Usable(first) then return nil end
+    if first:find(" ", 1, true) then return first end -- "Sylvia Featherstep"
     local realm = GetRealmName and GetRealmName()
-    if IsSecret(name) or IsSecret(realm) then return nil end
-    return tostring(name or "?") .. " - " .. tostring(realm or "?")
+    if Usable(second) and second ~= realm then return first .. " " .. second end -- "Sylvia", "Featherstep"
+    local full = GetUnitName and GetUnitName("player", true)
+    if Usable(full) and full:find(" ", 1, true) and not full:find("-", 1, true) then return full end
+    charNameSince = charNameSince or GetTime()
+    if GetTime() - charNameSince >= CHAR_NAME_WAIT then return first end
+    return nil
+end
+
+-- Owners saved as "Name - Realm" (before 0.14.19, never released) become
+-- the full name.
+local function AdoptOldOwners(me)
+    local first = UnitName and UnitName("player")
+    if not (me and Usable(first)) then return end
+    for _, r in pairs(BeastScoutDB.pets or {}) do
+        if type(r.owner) == "string" and r.owner:sub(1, #first + 3) == first .. " - " then r.owner = me end
+    end
 end
 
 function ns.PetKey(name, family, number, owner)
@@ -541,12 +570,31 @@ function ns.OutPetNumber(name, level)
     return number
 end
 
--- The key of the pet that's out, or nil.
+-- The key of the pet that's out, its number and owner; nil while the
+-- character's name isn't known yet. Without a number from the stable (slot 1
+-- can still show the old level right after a level-up), this character's one
+-- numbered record with that name and family is the pet's.
+local function OutKey(name, family, level)
+    local owner = ns.CharKey()
+    if not owner then return nil end
+    local number = ns.OutPetNumber(name, level)
+    if number then return ns.PetKey(name, family, number, owner), number, owner end
+    local found
+    for key, r in pairs(BeastScoutDB.pets or {}) do
+        if r.petNumber and r.owner == owner and r.name == name and r.family == family then
+            if found then found = nil break end
+            found = key
+        end
+    end
+    if found then return found, BeastScoutDB.pets[found].petNumber, owner end
+    return ns.PetKey(name, family), nil, owner
+end
+
 function ns.OutPetKey()
     if not UnitExists("pet") then return nil end
     local name, family, level = UnitName("pet"), ns.FamilyOf("pet"), UnitLevel("pet")
     if not name or IsSecret(name) or not family or IsSecret(level) then return nil end
-    return ns.PetKey(name, family, ns.OutPetNumber(name, level))
+    return (OutKey(name, family, level))
 end
 
 -- A record belongs to the character playing (or to nobody yet: saved
@@ -749,30 +797,40 @@ function ns.OnPetRename(newName)
     ns.RecheckPet(1)
 end
 
+local nameRetries = 0
 function ns.RememberPet()
     if not UnitExists("pet") then return end
     local name, family, level = UnitName("pet"), ns.FamilyOf("pet"), UnitLevel("pet")
     if not name or IsSecret(name) or not family or IsSecret(level) then return end
     local known, _, unread = ns.ReadPetAbilities()
     BeastScoutDB.pets = BeastScoutDB.pets or {}
-    local number, owner = ns.OutPetNumber(name, level), ns.CharKey()
-    local key = ns.PetKey(name, family, number, owner)
+    local key, number, owner = OutKey(name, family, level)
+    local guid = UnitGUID("pet")
+    guid = not IsSecret(guid) and guid or nil
+    if not key then
+        -- The character's full name isn't known yet: read the pet again in a
+        -- moment (a few times; the pet's own events read it again later too).
+        CheckTamedPet(guid, ns.PetKey(name, family), known)
+        LearnPetSpeed(guid, name, family, level, known, unread)
+        nameRetries = nameRetries + 1
+        if nameRetries <= 6 then ns.RecheckPet(5) end
+        return
+    end
+    AdoptOldOwners(owner)
     if renaming and GetTime() - renaming.at > 120 then renaming = nil end
     if renaming and renaming.name == name and renaming.family == family then
         ns.MovePet(renaming.key, key)
         renaming = nil
     end
-    -- A record from before numbers were kept: this pet's, if no other
-    -- character owns it.
-    local old = BeastScoutDB.pets[ns.PetKey(name, family)]
-    if number and not BeastScoutDB.pets[key] and old and ns.PetIsMine(old) then
-        ns.MovePet(ns.PetKey(name, family), key)
-    end
+    -- A record by name and family (from before numbers were kept, or read
+    -- while the stable lagged) is this pet's once its number is known, if no
+    -- other character owns it: it moves over, or goes if the pet has one.
+    local loose = ns.PetKey(name, family)
+    local old = BeastScoutDB.pets[loose]
+    if number and loose ~= key and old and ns.PetIsMine(old) then ns.MovePet(loose, key) end
     -- seen: when it was last out, so pets you've let go stop getting upgrade hints.
     BeastScoutDB.pets[key] = { name = name, family = family, level = level, known = known, seen = time and time() or nil,
         petNumber = number, owner = owner }
-    local guid = UnitGUID("pet")
-    guid = not IsSecret(guid) and guid or nil
     CheckTamedPet(guid, key, known)
     LearnPetSpeed(guid, name, family, level, known, unread)
 end
@@ -851,6 +909,10 @@ local function LearnNumbers(list)
             if r then
                 r.petNumber, r.owner, r.name = p.petNumber, me, p.name
                 r.family = p.family or r.family
+                -- A leftover record by name and family (read while the stable lagged) goes.
+                local loose = p.family and ns.PetKey(p.name, p.family)
+                local old = loose and pets[loose]
+                if old and not old.petNumber and ns.PetIsMine(old) then ns.MovePet(loose, key) end
             end
         end
     end
@@ -881,8 +943,12 @@ local stableOpen
 local syncQueued
 function ns.SyncStable(now)
     if not BeastScoutDB.pets then return end
+    -- Whose stable it is: wait for the character's full name.
+    local me = ns.CharKey()
+    if not me then return end
     local first = StableList()
     if not first then return end
+    AdoptOldOwners(me)
     LearnNumbers(first)
     local function Prune(list)
         if #list < 2 and not stableOpen then return end

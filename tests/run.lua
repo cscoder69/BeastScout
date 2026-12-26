@@ -33,6 +33,8 @@ function UnitLevel(u) return units[u] and units[u].level or 0 end
 function UnitAffectingCombat(u) return units[u] and units[u].combat or false end
 function UnitAttackSpeed(u) return units[u] and units[u].speed end
 function UnitClass() return "Hunter", "HUNTER" end
+local playerFullName = { "Hunta", "Stormfang" } -- Forever: first and last name
+function UnitFullName() return playerFullName[1], playerFullName[2] end
 function UnitChannelInfo() return nil end
 function GetBuildInfo() return "1.60.1", "0", "", 16001 end
 function GetSpellInfo(id) return id == 1515 and "Tame Beast" or nil end
@@ -2674,7 +2676,8 @@ do
     -- their owner, and pets not in the stable any more are forgotten.
     local realStable, realRealm, savePlayerName = C_StableInfo, GetRealmName, units.player.name
     units.player.name, GetRealmName = "Hunta", function() return "Forever" end
-    local ME, OTHER = "Hunta - Forever", "Alt - Forever"
+    local ME, OTHER = "Hunta Stormfang", "Alt Brightwing"
+    check("owner: the character's first and last name, no realm", ns.CharKey() == ME, ns.CharKey())
     local P = BeastScoutDB.pets
     local function Count() local n = 0 for _ in pairs(BeastScoutDB.pets) do n = n + 1 end return n end
     local slots = {}
@@ -2755,7 +2758,7 @@ do
     check("stable: at the stable, a single pet's list counts", P["#9|" .. ME] == nil and P["#8|" .. ME] ~= nil)
 
     -- Logging in on another hunter: the first one's pets stay.
-    units.player.name = "Alt"
+    units.player.name, playerFullName = "Alt", { "Alt", "Brightwing" }
     local mine = Count()
     slots = { { name = "Owl", familyName = "Owl", petNumber = 3 }, { name = "Hawk", familyName = "Owl", petNumber = 4 } }
     units.pet = nil
@@ -2763,7 +2766,49 @@ do
     check("stable: another hunter's stable forgets none of the first one's pets", Count() == mine and P["#8|" .. ME] ~= nil)
     check("stable: My pets lists only this character's", ns.PetIsMine(P["#3|" .. OTHER]) and not ns.PetIsMine(P["#8|" .. ME])
         and ns.PetIsMine(P["Bear|Bear"]))
-    units.player.name = "Hunta"
+    units.player.name, playerFullName = "Hunta", { "Hunta", "Stormfang" }
+
+    -- The realm name changes (empty, or "CAMWOW US1 Realm 3 PvE"): the owner doesn't.
+    GetRealmName = function() return "" end
+    check("owner: an empty realm changes nothing", ns.CharKey() == ME)
+    GetRealmName = function() return "CAMWOW US1 Realm 3 PvE" end
+    check("owner: another realm name changes nothing", ns.CharKey() == ME)
+    playerFullName = { "Hunta Stormfang", "CAMWOW US1 Realm 3 PvE" }
+    check("owner: a full name in one piece", ns.CharKey() == ME)
+    -- The last name shows a moment after login: no owner until it does.
+    playerFullName = { "Hunta", nil }
+    GetUnitName = nil
+    check("owner: waits for the last name", ns.CharKey() == nil)
+    local count0 = Count()
+    units.pet = { name = "Gatineo", family = "Cat", level = 10, guid = "Pet-0-1-2-3-4-CAT" }
+    ns.RememberPet()
+    ns.SyncStable(true)
+    check("owner: nothing saved or forgotten under a partial name", Count() == count0)
+    runTimers()
+    now = now + 21
+    check("owner: a character with no last name is taken by its name in time", ns.CharKey() == "Hunta")
+    now = now - 21
+    playerFullName = { "Hunta", "Stormfang" }
+    -- Owners saved as "Name - Realm" by the first version of this branch move over.
+    P["#20|Hunta - Forever"] = { name = "Old", family = "Cat", known = {}, petNumber = 20, owner = "Hunta - Forever" }
+    ns.SyncStable(true)
+    check("owner: old \"Name - Realm\" owners become the full name", P["#20|Hunta - Forever"] == nil or P["#20|Hunta - Forever"].owner == ME)
+
+    -- A stable that lags after a level-up: slot 1 still has the old level.
+    for k in pairs(P) do P[k] = nil end
+    P["#8|" .. ME] = { name = "Gatineo", family = "Cat", level = 10, known = {}, petNumber = 8, owner = ME }
+    slots = { { name = "Gatineo", familyName = "Cat", petNumber = 8, level = 10 } }
+    units.pet = { name = "Gatineo", family = "Cat", level = 11, guid = "Pet-0-1-2-3-4-CAT" }
+    ns.RememberPet()
+    check("late stable: the pet's numbered record is reused", P["#8|" .. ME].level == 11 and P["Gatineo|Cat"] == nil and Count() == 1)
+    -- A leftover record by name and family goes once the number is known.
+    P["Gatineo|Cat"] = { name = "Gatineo", family = "Cat", level = 11, known = {}, owner = ME }
+    slots[1].level = 11
+    ns.RememberPet()
+    check("late stable: a leftover record goes once the number is known", P["Gatineo|Cat"] == nil and Count() == 1)
+    P["Gatineo|Cat"] = { name = "Gatineo", family = "Cat", level = 11, known = {}, owner = ME }
+    ns.SyncStable(true)
+    check("late stable: the stable list clears a leftover too", P["Gatineo|Cat"] == nil and P["#8|" .. ME] ~= nil)
 
     C_StableInfo = { GetStablePetInfo = function() return nil end }
     before = Count()
