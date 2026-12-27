@@ -5,3 +5,4 @@
     [1138] = { name="Snow Tracker Wolf", family="Wolf", levelMin=6, levelMax=7, speed=2, speedSource="tame", teaches={ {"Bite", 1} }, teachesSource="tame", spots={ {"Dun Morogh", 46.36, 47.2} }, zones={ "Dun Morogh" } },
     [1191] = { name="Mangy Mountain Boar", family="Boar", levelMin=14, levelMax=15, speed=2, speedSource="tame", teaches={ {"Charge", 2} }, teachesSource="tame", spots={ {"Loch Modan", 41.71, 54} }, zones={ "Loch Modan" } },
     [1195] = { name="Forest Lurker", family="Spider", levelMin=10, levelMax=11, speed=2, speedSource="tame", teaches={ {"Bite", 2} }, teachesSource="tame", spots={ {"Loch Modan", 30.84, 51.88} }, zones={ "Loch Modan" } },
+    [1199] = { name="Juvenile Snow Leopard", family="Cat", levelMin=5, levelMax=6, speed=1.5, speedSource="tame", teaches={ {"Cower", 1}, {"Faster Attack", 3} }, teachesSource="tame", spots={ {"Dun Morogh", 43.88, 56.47} }, zones={ "Dun Morogh" } },

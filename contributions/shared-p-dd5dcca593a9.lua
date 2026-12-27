@@ -10,4 +10,5 @@
     [5307] = { name="山谷尖嘯者", family="Wind Serpent", levelMin=41, levelMax=43, speed=2, speedSource="tame", teaches={ {"Dive", 2}, {"Lightning Breath", 4} }, teachesSource="tame", spots={ {"Feralas", 54.72, 52.2} }, zones={ "Feralas" } },
     [5308] = { name="遊蕩的山谷尖嘯者", family="Wind Serpent", levelMin=44, levelMax=46, speed=2, speedSource="tame", teaches={ {"Dive", 2}, {"Lightning Breath", 4} }, teachesSource="tame", spots={ {"Feralas", 46.23, 43.76} }, zones={ "Feralas" } },
     [8959] = { name="魔爪狼", family="Wolf", levelMin=47, levelMax=48, speed=2, speedSource="tame", teaches={ {"Bite", 6}, {"Furious Howl", 3} }, teachesSource="tame", spots={ {"Felwood", 47, 80.28} }, zones={ "Felwood" } },
+    [14339] = { name="死亡之嚎", family="Wolf", levelMin=49, levelMax=49, speed=2, speedSource="tame", teaches={ {"Bite", 6}, {"Furious Howl", 3} }, teachesSource="tame", spots={ {"Felwood", 49.45, 78.64} }, zones={ "Felwood" } },
     [263343] = { name="低地禿鷲", family="Carrion Bird", levelMin=37, levelMax=38, speed=2, speedSource="tame", teaches={ {"Claw", 5} }, teachesSource="tame", spots={ {"Riverglades", 56.74, 56.38} }, zones={ "Riverglades" } },

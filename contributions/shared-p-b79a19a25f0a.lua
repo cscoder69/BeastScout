@@ -6,4 +6,5 @@
     [1189] = { name="Black Bear Patriarch", family="Bear", levelMin=16, levelMax=17, speed=2, speedSource="tame", teaches={ {"Claw", 3} }, teachesSource="tame", spots={ {"Loch Modan", 61.85, 29.9} }, zones={ "Loch Modan" } },
     [2349] = { name="Giant Moss Creeper", family="Spider", levelMin=24, levelMax=25, speed=2, speedSource="tame", teaches={ {"Bite", 4}, {"Web", 2} }, teachesSource="tame", spots={ {"Hillsbrad Foothills", 62.15, 56.9} }, zones={ "Hillsbrad Foothills" } },
     [3810] = { name="Elder Ashenvale Bear", family="Bear", levelMin=25, levelMax=25, speed=2, speedSource="tame", teaches={ {"Claw", 4} }, teachesSource="tame", spots={ {"Ashenvale", 61.11, 64.83} }, zones={ "Ashenvale" } },
+    [4697] = { name="Scorpashi Lasher", family="Scorpid", levelMin=34, levelMax=34, speed=2, speedSource="tame", teaches={ {"Claw", 5}, {"Scorpid Poison", 2} }, teachesSource="tame", spots={ {"Desolace", 58.08, 46.62} }, zones={ "Desolace" } },
     [5807] = { name="The Rake", family="Cat", levelMin=10, levelMax=10, speed=1.2, speedSource="tame", teaches={ {"Faster Attack", 6} }, teachesSource="tame", spots={ {"Mulgore", 51.69, 30.51} }, zones={ "Mulgore" } },

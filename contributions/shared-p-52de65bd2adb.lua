@@ -18,3 +18,4 @@
     [244525] = { name="Hyjal Bear", family="Bear", levelMin=55, levelMax=56, speed=2, speedSource="tame", teaches={ {"Swipe", 4} }, teachesSource="tame", spots={ {"Mount Hyjal", 78.89, 71.24} }, zones={ "Mount Hyjal" } },
     [250927] = { name="Shadowgale Ursera", family="Bear", levelMin=10, levelMax=11, speed=2, speedSource="tame", teaches={ {"Claw", 2} }, teachesSource="tame", spots={ {"Zephras Isle", 55.39, 36.61} }, zones={ "Zephras Isle" } },
     [259388] = { name="Mystmane", family="Bear", levelMin=13, levelMax=13, speed=1.6, speedSource="tame", teaches={ {"Faster Attack", 2}, {"Swipe", 1} }, teachesSource="tame", spots={ {"Zephras Isle", 58.34, 40.43} }, zones={ "Zephras Isle" } },
+    [268231] = { name="Ta'shkal", family="Cat", levelMin=57, levelMax=57, speed=1, speedSource="tame", teaches={ {"Cower", 6}, {"Faster Attack", 7}, {"Prowl", 3} }, teachesSource="tame", spots={ {"Mount Hyjal", 26.57, 64.97} }, zones={ "Mount Hyjal" } },

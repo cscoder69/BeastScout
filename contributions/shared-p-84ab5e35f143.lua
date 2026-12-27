@@ -1,6 +1,7 @@
 -- Shared in game by another BeastScout player, synced by tools/sync_local.py.
 -- Only beasts at least two players agreed on. Kept until that player reports again.
 -- author: p-84ab5e35f143
+    [767] = { name="Swamp Jaguar", family="Cat", speed=1.2, speedSource="tame" },
     [1125] = { name="Crag Boar", family="Boar", levelMin=5, levelMax=6, teaches={ {"Charge", 1} }, teachesSource="lore", spots={ {"Dun Morogh", 34.65, 58.19} }, zones={ "Dun Morogh" } },
     [1126] = { name="Large Crag Boar", family="Boar", levelMin=6, levelMax=7, teaches={ {"Charge", 1} }, teachesSource="lore", spots={ {"Dun Morogh", 38.67, 46.92} }, zones={ "Dun Morogh" } },
     [1191] = { name="Mangy Mountain Boar", family="Boar", levelMin=14, levelMax=15, teaches={ {"Charge", 2} }, teachesSource="lore", spots={ {"Loch Modan", 65.06, 66.04} }, zones={ "Loch Modan" } },

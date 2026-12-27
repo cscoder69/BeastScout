@@ -2,7 +2,6 @@
 -- Only beasts at least two players agreed on. Kept until that player reports again.
 -- author: p-919cacb18176
     [1189] = { name="Black Bear Patriarch", family="Bear", levelMin=16, levelMax=16, speed=2, speedSource="tame", teaches={ {"Claw", 3} }, teachesSource="tame", spots={ {"Loch Modan", 58.29, 23.96} }, zones={ "Loch Modan" } },
-    [1199] = { name="Juvenile Snow Leopard", family="Cat", levelMin=5, levelMax=6, speed=1.5, speedSource="tame", teaches={ {"Cower", 1}, {"Faster Attack", 3} }, teachesSource="tame", spots={ {"Dun Morogh", 40.71, 61.45} }, zones={ "Dun Morogh" } }, -- passed on
     [1923] = { name="Bloodsnout Worg", family="Wolf", levelMin=16, levelMax=16, speed=2, speedSource="tame", teaches={ {"Bite", 3} }, teachesSource="tame", spots={ {"Silverpine Forest", 52.88, 74.22} }, zones={ "Silverpine Forest" } },
     [2349] = { name="Giant Moss Creeper", family="Spider", levelMin=24, levelMax=25, speed=2, speedSource="tame", teaches={ {"Bite", 4}, {"Web", 2} }, teachesSource="tame", spots={ {"Hillsbrad Foothills", 81.4, 55.46} }, zones={ "Hillsbrad Foothills" } },
     [3100] = { name="Elder Mottled Boar", family="Boar", levelMin=8, levelMax=9, speed=2, speedSource="tame", teaches={ {"Charge", 1} }, teachesSource="tame", spots={ {"Durotar", 40.71, 21.98} }, zones={ "Durotar" } }, -- passed on
