@@ -779,7 +779,8 @@ function ns.MovePet(oldKey, newKey)
         for ability in pairs(ignore[oldKey]) do ignore[newKey][ability] = true end
         ignore[oldKey] = nil
     end
-    if BeastScoutDB.trainer and BeastScoutDB.trainer.pet == oldKey then BeastScoutDB.trainer.pet = newKey end
+    local trainer = ns.Trainer()
+    if trainer and trainer.pet == oldKey then trainer.pet = newKey end
     for _, link in pairs(BeastScoutDB.tamedPets or {}) do
         if link.key == oldKey then link.key = newKey end
     end
@@ -1142,13 +1143,39 @@ end
 -- Forever opens Beast Training in the class trainer window, so the trainer
 -- API lists the pet skills you can teach (seen in game 2026-11-13:
 -- GetTrainerServiceInfo(i) -> "Bite", "unavailable", icon, 8, "Rank 2").
--- BeastScoutDB.trainer.skills[ability][rank] = { state, level, cost }.
+-- Each hunter has their own list, as they know different skills:
+-- BeastScoutDB.trainers[ns.CharKey()].skills[ability][rank] = { state, level, cost }.
 -- GetTrainerServiceCost(i) returns the training point cost (matched the
 -- window for all 8 of River's entries in game). For a rank the pet out
 -- already knows ("used") it returns 0, so those keep the cost seen before.
 -- The cost is what that pet would pay: a rank refunds the one before it.
--- BeastScoutDB.trainer.pet is that pet's key (ns.PetKey), since the states and
--- costs are only true for it.
+-- Its .pet is that pet's key (ns.PetKey), since the states and costs are only
+-- true for it.
+-- Until 0.14.18 the account shared one list, BeastScoutDB.trainer. Nothing says
+-- whose it was, so it stands in until any hunter opens Beast Training again;
+-- the others are then asked to open it once themselves.
+
+local unclaimed -- a list read before the character's full name was known
+
+-- The playing hunter's Beast Training list, or nil.
+function ns.Trainer()
+    local me = ns.CharKey()
+    if me and unclaimed then
+        if BeastScoutDB.trainer == unclaimed then ns.SaveTrainer(unclaimed) end
+        unclaimed = nil
+    end
+    return me and BeastScoutDB.trainers and BeastScoutDB.trainers[me] or BeastScoutDB.trainer
+end
+
+function ns.SaveTrainer(list)
+    local me = ns.CharKey()
+    if not me then
+        BeastScoutDB.trainer, unclaimed = list, list
+        return
+    end
+    BeastScoutDB.trainers = BeastScoutDB.trainers or {}
+    BeastScoutDB.trainers[me], BeastScoutDB.trainer = list, nil
+end
 
 function ns.ReadBeastTraining()
     if not (GetNumTrainerServices and GetTrainerServiceInfo) then return end
@@ -1157,7 +1184,8 @@ function ns.ReadBeastTraining()
     n = ok and tonumber(n) or 0
     if n == 0 then return end
     local skills = {}
-    local before = BeastScoutDB.trainer and BeastScoutDB.trainer.skills or {}
+    local before = ns.Trainer()
+    before = before and before.skills or {}
     for i = 1, n do
         local info = { pcall(GetTrainerServiceInfo, i) }
         local name, state = info[2], info[3]
@@ -1195,8 +1223,8 @@ function ns.ReadBeastTraining()
         end
     end
     local petName = UnitExists("pet") and UnitName("pet")
-    BeastScoutDB.trainer = { skills = skills, at = time and time() or 0,
-        pet = petName and not IsSecret(petName) and ns.OutPetKey() or nil }
+    ns.SaveTrainer({ skills = skills, at = time and time() or 0,
+        pet = petName and not IsSecret(petName) and ns.OutPetKey() or nil })
     Debug("read Beast Training:", n, "entries")
 end
 
@@ -1317,7 +1345,8 @@ function ns.ProbeTrainer()
     print("  frames showing \"Training Points\": " .. (#found > 0 and table.concat(found, ", ") or "none"))
     pcall(ns.ReadBeastTraining)
     local n = 0
-    for _ in pairs(BeastScoutDB.trainer and BeastScoutDB.trainer.skills or {}) do n = n + 1 end
+    local trainer = ns.Trainer()
+    for _ in pairs(trainer and trainer.skills or {}) do n = n + 1 end
     print("  BeastScout has recorded " .. n .. " trainable skills.")
 end
 

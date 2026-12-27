@@ -58,7 +58,8 @@ end
 -- What Beast Training says you can teach (read whenever you open it):
 -- { [rank] = { state, level, cost } } for one ability.
 local function TrainerRanks(ability)
-    local skills = BeastScoutDB.trainer and BeastScoutDB.trainer.skills
+    local trainer = ns.Trainer()
+    local skills = trainer and trainer.skills
     return skills and skills[ability]
 end
 
@@ -1277,7 +1278,7 @@ local function SearchUpgrades(limit)
         note = ns.T("Greyed: %s is too young to learn it yet.", who)
             .. (#IgnoredNames(pet) > 0 and (" " .. ns.T("Not suggested for %s: %s (/beastscout ignore).",
                 who, table.concat(SkillLabels(IgnoredNames(pet)), ", "))) or "")
-            .. (BeastScoutDB.trainer and "" or (" " .. ns.T("Open %s once so BeastScout knows what you can already teach.", Skill("Beast Training")))),
+            .. (ns.Trainer() and "" or (" " .. ns.T("Open %s once so BeastScout knows what you can already teach.", Skill("Beast Training")))),
     }
 end
 
@@ -1761,7 +1762,7 @@ end
 -- can afford, each at the best such rank, and those it can't yet, at the
 -- cheapest rank: { { ability, rank, cost } }, by name.
 function ns.TrainOptions(pet, free)
-    local trainer, tameSkill = BeastScoutDB.trainer or {}, {}
+    local trainer, tameSkill = ns.Trainer() or {}, {}
     for _, ability in ipairs(ns.TAME_ABILITIES) do tameSkill[ability] = true end
     local now, later = {}, {}
     for ability, ranks in pairs(trainer.skills or {}) do
@@ -1914,7 +1915,7 @@ local function AddPetDiet(tooltip, family)
 end
 
 local function AddPetTraining(tooltip, pet)
-    if not BeastScoutDB.trainer then
+    if not ns.Trainer() then
         tooltip:AddLine(GREY .. ns.T("Open %s once to see here what it can train.", Skill("Beast Training")) .. "|r", nil, nil, nil, true)
         return
     end

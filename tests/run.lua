@@ -1124,9 +1124,10 @@ function GetNumTrainerServices() return #services end
 function GetTrainerServiceInfo(i) return table.unpack(services[i]) end
 local costs = { 0, 5, 1, 4, 3, 0, 10, 5 } -- as Forever returned them
 function GetTrainerServiceCost(i) return costs[i] end
-BeastScoutDB.trainer = nil
+local function SetTrainer(list) BeastScoutDB.trainer, BeastScoutDB.trainers = list, nil end
+SetTrainer(nil)
 ns.ReadBeastTraining()
-local tr = BeastScoutDB.trainer and BeastScoutDB.trainer.skills
+local tr = ns.Trainer() and ns.Trainer().skills
 check("trainer read: Bite 2 at pet level 8", tr and tr.Bite and tr.Bite[2] and tr.Bite[2].level == 8)
 check("trainer read: Claw 2 at pet level 8", tr and tr.Claw and tr.Claw[2] and tr.Claw[2].level == 8)
 check("trainer rank", ns.TrainerRank("Bite") == 2 and ns.TrainerRank("Cower") == 0)
@@ -1134,7 +1135,8 @@ check("trainer rank", ns.TrainerRank("Bite") == 2 and ns.TrainerRank("Cower") ==
 -- Your own pet's tooltip: speed, diet, and what it can learn at its level.
 do
     local save = { units.pet, units.mouseover, units.player, petSpells, UnitIsUnit, C_PetInfo, BeastScoutDB.tooltipHide,
-        BeastScoutDB.trainer, BeastScoutDB.ignore }
+        ns.Trainer(), BeastScoutDB.ignore }
+    local saveTrainer
     local GREEN, DIM = "|cff40ff40", "|cff9d9d9d"
     units.player = { level = 12 }
     units.pet = { name = "River", family = "Bear", level = 10, speed = 1.6, guid = "Pet-0-1-2-3-165189-RIVER" }
@@ -1161,8 +1163,9 @@ do
     check("my pet: skills to tame for, not ones it can train", tames:find(GREEN .. "Cower 1 (8 TP)|r in ", 1, true)
         and not tames:find("Bite", 1, true), t)
     do -- the closest beast with the best rank, and its zone
-        local saveCommunity, saveMap, savePoint, saveTrainer = ns.COMMUNITY, C_Map, UiMapPoint, BeastScoutDB.trainer
-        C_Map, UiMapPoint, BeastScoutDB.trainer = mapFake, pointFake, nil -- in Dun Morogh at 33, 43
+        local saveCommunity, saveMap, savePoint, saveTrainer = ns.COMMUNITY, C_Map, UiMapPoint, ns.Trainer()
+        C_Map, UiMapPoint = mapFake, pointFake -- in Dun Morogh at 33, 43
+        SetTrainer(nil)
         local function beast(name, zone, x, rank, low)
             return { name = name, family = "Cat", levelMin = low or 9, levelMax = 10, teaches = { { "Cower", rank } },
                 teachesSource = "tame", spots = { { zone, x, 43 } }, zones = { zone } }
@@ -1188,7 +1191,8 @@ do
         check("my pet: outdoor before dungeon with translated zone names",
             hover():find("in Zona " .. ns.ZONE_MAP_IDS["Duskwood"] .. " | \n      " .. DIM .. "Outdoor Cat", 1, true), tooltipText())
         ns.HANDBOOK = saveHandbook
-        ns.COMMUNITY, C_Map, UiMapPoint, BeastScoutDB.trainer = saveCommunity, saveMap, savePoint, saveTrainer
+        ns.COMMUNITY, C_Map, UiMapPoint = saveCommunity, saveMap, savePoint
+        SetTrainer(saveTrainer)
     end
     points = { 10, 7 } -- 3 free
     t = hover()
@@ -1216,10 +1220,10 @@ do
     t = hover()
     check("my pet: an unread spellbook suggests nothing", not t:find("Can train", 1, true) and not t:find("from a tame", 1, true), t)
     petSpells = { { "Claw", "Rank 1" } }
-    local known = BeastScoutDB.trainer
-    BeastScoutDB.trainer = nil
+    local known = ns.Trainer()
+    SetTrainer(nil)
     check("my pet: asks to open Beast Training", hover():find("Open Beast Training once", 1, true), tooltipText())
-    BeastScoutDB.trainer = known
+    SetTrainer(known)
     -- Every part has its own switch.
     local parts = { petSpeed = "Attack speed", petDiet = "Eats", pet = "Training points", petTrain = "Can train",
         petTame = "Could learn from a tame" }
@@ -1245,14 +1249,15 @@ do
     check("the old switch carries over only once", ns.TooltipShows("petTrain"))
     GetPetTrainingPoints, BeastScoutDB.petTooltipSplit = nil, nil
     units.pet, units.mouseover, units.player, petSpells, UnitIsUnit, C_PetInfo, BeastScoutDB.tooltipHide,
-        BeastScoutDB.trainer, BeastScoutDB.ignore = table.unpack(save, 1, 9)
+        saveTrainer, BeastScoutDB.ignore = table.unpack(save, 1, 9)
+    SetTrainer(saveTrainer)
 end
 
 -- Not when talking to a real class trainer.
 units.npc = { name = "Regnus Thundergranite" }
-BeastScoutDB.trainer = nil
+SetTrainer(nil)
 ns.ReadBeastTraining()
-check("ignores real class trainers", BeastScoutDB.trainer == nil)
+check("ignores real class trainers", ns.Trainer() == nil)
 units.npc = nil
 ns.ReadBeastTraining()
 
@@ -1393,15 +1398,15 @@ ns.COMMUNITY[1201], units.mouseover = nil, nil
 services[4][2] = "used"
 costs[4] = 0
 ns.ReadBeastTraining()
-check("a known rank keeps the cost seen before", BeastScoutDB.trainer.skills.Bite[2].cost == 4,
-    tostring(BeastScoutDB.trainer.skills.Bite[2].cost))
+check("a known rank keeps the cost seen before", ns.Trainer().skills.Bite[2].cost == 4,
+    tostring(ns.Trainer().skills.Bite[2].cost))
 -- Data saved before this fix: Bite 2 "used" at 0. Reading it again mustn't keep the 0.
-BeastScoutDB.trainer.skills.Bite[2] = { state = "used", level = 8, cost = 0 }
+ns.Trainer().skills.Bite[2] = { state = "used", level = 8, cost = 0 }
 ns.ReadBeastTraining()
-check("an old 0 from a known rank isn't carried over", BeastScoutDB.trainer.skills.Bite[2].cost == nil)
-BeastScoutDB.trainer = nil
+check("an old 0 from a known rank isn't carried over", ns.Trainer().skills.Bite[2].cost == nil)
+SetTrainer(nil)
 ns.ReadBeastTraining()
-local _, biteCost = nil, BeastScoutDB.trainer.skills.Bite[2].cost
+local _, biteCost = nil, ns.Trainer().skills.Bite[2].cost
 check("never seen unknown: falls back to the Handbook cost, not 0", biteCost == nil)
 services[4][2], costs[4] = "unavailable", 4
 GetNumTrainerServices, GetTrainerServiceInfo, GetTrainerServiceCost, units.pet = nil, nil, nil, nil
@@ -1551,12 +1556,12 @@ function GetNumTrainerServices() return 1 end
 function GetTrainerServiceInfo() return "Biss", "unavailable", 132278, 8, "Rang 2" end
 function GetTrainerServiceCost() return 4 end
 ns.ReadBeastTraining()
-check("German Beast Training stored under English", BeastScoutDB.trainer.skills.Bite and BeastScoutDB.trainer.skills.Bite[2].cost == 4)
+check("German Beast Training stored under English", ns.Trainer().skills.Bite and ns.Trainer().skills.Bite[2].cost == 4)
 -- An icon given as a path, with digits, and no rank text: still rank 1.
 function GetTrainerServiceInfo() return "Growl", "available", "Interface\\Icons\\Ability_Pet_02", 1, "" end
 ns.ReadBeastTraining()
-check("icon path digits aren't a rank", BeastScoutDB.trainer.skills.Growl and BeastScoutDB.trainer.skills.Growl[1] ~= nil
-    and BeastScoutDB.trainer.skills.Growl[2] == nil)
+check("icon path digits aren't a rank", ns.Trainer().skills.Growl and ns.Trainer().skills.Growl[1] ~= nil
+    and ns.Trainer().skills.Growl[2] == nil)
 GetNumTrainerServices, GetTrainerServiceInfo, GetTrainerServiceCost = nil, nil, nil
 
 -- Zones by map ID, whatever the map is called.
@@ -1583,7 +1588,8 @@ GetPetFoodTypes, C_PetFood = nil, nil
 
 -- Remembered pets: upgrade lines for pets that aren't out, and the My pets view.
 -- No Beast Training read yet, so nothing counts as already trainable.
-BeastScoutDB.pets, BeastScoutDB.trainer = nil, nil
+BeastScoutDB.pets = nil
+SetTrainer(nil)
 local clock = 1800000000
 time = function() return clock end
 CreateFrame = function(_, name) return UIFake(name) end -- the window fake (defined above)
@@ -2677,14 +2683,14 @@ end
 
 -- Your current pets: renames and the stable -------------------------------------------
 do
-    local savePets, saveIgnore, saveTrainer, saveLinks = BeastScoutDB.pets, BeastScoutDB.ignore, BeastScoutDB.trainer, BeastScoutDB.tamedPets
+    local savePets, saveIgnore, saveTrainer, saveLinks = BeastScoutDB.pets, BeastScoutDB.ignore, ns.Trainer(), BeastScoutDB.tamedPets
     local savePet, saveSpells = units.pet, petSpells
     BeastScoutDB.pets, BeastScoutDB.tamedPets = {}, {}
     units.pet = { name = "Cat", family = "Cat", level = 20, guid = "Pet-0-1-2-3-4-CAT" }
     petSpells = { { "Claw", "Rank 3" } }
     ns.RememberPet()
     BeastScoutDB.ignore = { ["Cat|Cat"] = { Cower = true } }
-    BeastScoutDB.trainer = { skills = {}, pet = "Cat|Cat" }
+    SetTrainer({ skills = {}, pet = "Cat|Cat" })
 
     -- The game's rename prompt, then the new name shows on the pet.
     ns.OnPetRename("Gatineo")
@@ -2696,7 +2702,7 @@ do
         and BeastScoutDB.pets["Gatineo|Cat"].known.Claw == 3)
     check("rename: hidden skills follow the pet", BeastScoutDB.ignore["Gatineo|Cat"] and BeastScoutDB.ignore["Gatineo|Cat"].Cower
         and BeastScoutDB.ignore["Cat|Cat"] == nil)
-    check("rename: the Beast Training reading follows the pet", BeastScoutDB.trainer.pet == "Gatineo|Cat")
+    check("rename: the Beast Training reading follows the pet", ns.Trainer().pet == "Gatineo|Cat")
 
     -- A pet called the same but of another family isn't the renamed one.
     BeastScoutDB.pets["Wolf|Wolf"] = { name = "Wolf", family = "Wolf", known = {}, seen = 1 }
@@ -2849,19 +2855,59 @@ do
     check("stable: no list from the game forgets nothing", ns.SyncStable(true) == nil and Count() == before)
     C_StableInfo, GetRealmName, units.player.name = realStable, realRealm, savePlayerName
 
-    BeastScoutDB.pets, BeastScoutDB.ignore, BeastScoutDB.trainer, BeastScoutDB.tamedPets = savePets, saveIgnore, saveTrainer, saveLinks
+    BeastScoutDB.pets, BeastScoutDB.ignore, BeastScoutDB.tamedPets = savePets, saveIgnore, saveLinks
+    SetTrainer(saveTrainer)
     units.pet, petSpells = savePet, saveSpells
+end
+
+-- Each hunter keeps their own Beast Training list --------------------------------
+do
+    local saveTrainer, saveName, saveFull = ns.Trainer(), units.player.name, playerFullName
+    local saveApi = { GetNumTrainerServices, GetTrainerServiceInfo, GetTrainerServiceLevelReq, GetTrainerServiceCost }
+    local window = { { "Bite", "used", 8, "Rank 2" }, { "Claw", "available", 8, "Rank 2" } }
+    GetNumTrainerServices = function() return #window end
+    GetTrainerServiceInfo = function(i) local w = window[i] return w[1], w[2], "Interface\\Icons\\x", w[3], w[4] end
+    GetTrainerServiceLevelReq, GetTrainerServiceCost = nil, nil
+    local old = { skills = { Dash = { { state = "used", level = 30 } } } }
+    SetTrainer(old)
+    units.player.name, playerFullName = "Hunta", { "Hunta", "Stormfang" }
+    check("training list: the old shared one stands in", ns.Trainer() == old)
+    ns.ReadBeastTraining()
+    local first = ns.Trainer()
+    check("training list: a new reading replaces the shared one", first ~= old and first.skills.Bite
+        and BeastScoutDB.trainer == nil and BeastScoutDB.trainers["Hunta Stormfang"] == first)
+    units.player.name, playerFullName = "Alt", { "Alt", "Brightwing" }
+    check("training list: a second hunter starts without one", ns.Trainer() == nil and ns.TrainerRank("Bite") == 0)
+    window = { { "Claw", "used", 8, "Rank 2" } }
+    ns.ReadBeastTraining()
+    check("training list: the second hunter's own skills", ns.TrainerRank("Bite") == 0 and ns.TrainerRank("Claw") == 2)
+    units.player.name, playerFullName = "Hunta", { "Hunta", "Stormfang" }
+    check("training list: the first hunter's is untouched", ns.Trainer() == first and ns.TrainerRank("Bite") == 2)
+    -- Read before the last name is known: used at once, filed when it is.
+    local key = ns.CharKey
+    SetTrainer(nil)
+    window = { { "Bite", "used", 8, "Rank 2" } }
+    ns.CharKey = function() return nil end
+    ns.ReadBeastTraining()
+    local early = ns.Trainer()
+    check("training list: readable before the full name is known", early and early.skills.Bite ~= nil)
+    ns.CharKey = key
+    check("training list: filed once the name is known", ns.Trainer() == early and BeastScoutDB.trainer == nil
+        and BeastScoutDB.trainers["Hunta Stormfang"] == early)
+    units.player.name, playerFullName = saveName, saveFull
+    GetNumTrainerServices, GetTrainerServiceInfo, GetTrainerServiceLevelReq, GetTrainerServiceCost = table.unpack(saveApi, 1, 4)
+    SetTrainer(saveTrainer)
 end
 
 -- A rank below one Beast Training already offers isn't worth a tame -----------------------
 do
-    local savePet, saveSpells, saveTrainer, saveIgnore = units.pet, petSpells, BeastScoutDB.trainer, BeastScoutDB.ignore
+    local savePet, saveSpells, saveTrainer, saveIgnore = units.pet, petSpells, ns.Trainer(), BeastScoutDB.ignore
     BeastScoutDB.ignore = nil
     units.pet = { name = "Buffy", family = "Cat", level = 28, guid = "Pet-0-1-2-3-4-BUF" }
     petSpells = { { "Cower", "Rank 3" } }
     -- Bite 2 to 4 learned, never Bite 1.
-    BeastScoutDB.trainer = { skills = { Bite = { [2] = { state = "used", level = 8 }, [3] = { state = "used", level = 16 },
-        [4] = { state = "used", level = 24 } } } }
+    SetTrainer({ skills = { Bite = { [2] = { state = "used", level = 8 }, [3] = { state = "used", level = 16 },
+        [4] = { state = "used", level = 24 } } } })
     check("covered: no tame for Bite 1 when Bite 4 can be trained", #ns.UpgradesFor({ { "Bite", 1 } }) == 0)
     check("covered: a rank above the training list is still an upgrade", #ns.UpgradesFor({ { "Bite", 5 } }) == 1)
     check("covered: a skill not in the training list is still an upgrade", #ns.UpgradesFor({ { "Claw", 1 } }) == 1)
@@ -2869,7 +2915,8 @@ do
     check("covered: Bite 1 itself still isn't called trainable", o and o.covered and not o.trainable)
     units.pet.level = 5
     check("covered: a pet too young for the better ranks can still use Bite 1", #ns.UpgradesFor({ { "Bite", 1 } }) == 1)
-    units.pet, petSpells, BeastScoutDB.trainer, BeastScoutDB.ignore = savePet, saveSpells, saveTrainer, saveIgnore
+    units.pet, petSpells, BeastScoutDB.ignore = savePet, saveSpells, saveIgnore
+    SetTrainer(saveTrainer)
 end
 
 -- The attack speed of the beast behind a pet you already have.
