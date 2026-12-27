@@ -1,5 +1,16 @@
 # BeastScout changelog
 
+## 0.14.19
+
+- The list of upgrades you get when you arrive in a zone can now open in a small window instead of chat, built by cscoder69. Each beast has a Go button for a waypoint, and you can drag the window where you like. Pick chat, window or off under "Zone upgrades on arrival" in the settings, or type /beastscout zone window.
+- Upgrade hints now cover only the pets you still have, also by cscoder69. A renamed pet stays one pet, two pets with the same name are kept apart, pets you've released are forgotten, and a second hunter on your account no longer gets hints for the first one's pets.
+- Each hunter on your account now has their own Beast Training list, so what one can teach no longer changes the other's hints. Open Beast Training once on each hunter.
+- Fixed: BeastScout suggested taming a beast for a low rank, like Bite 1, when you could already teach your pet a better one at Beast Training.
+- New from players' tames, and not in the Handbook: Elder Daggermaw in Dustwallow Marsh (Dismember 4: a 2.0 crocolisk) and Rustleaf Fox on Mount Hyjal (Slower Attack 1, Trickster's Dance 1).
+- Confirmed by players' tames, just as the Handbook says: Death Howl (Bite 6, Furious Howl 3), Frostsaber (Faster Attack 3), Frostsaber Cub (Cower 6, Faster Attack 3) and Green Recluse (Bite 3), and the attack speeds of Humar the Pridelord (1.3), Deadmire, Princess and Mottled Raptor (2.0). More players confirmed 86 other beasts.
+- New spawn points: Trapclaw in the Riverglades and Steeljaw Snapper in Tanaris.
+- Hunters like you have now shared skills and speeds for 288 beasts (31 the Handbook never had), plus spawn points for 72 more.
+
 ## 0.14.18
 
 - BeastScout now speaks Brazilian Portuguese, translated by cscoder69. It follows your game's language, or you can pick one in the settings.
