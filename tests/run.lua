@@ -2039,9 +2039,48 @@ do
     local sent = {}
     local joined
     JoinTemporaryChannel = function(name) joined = name end
-    GetChannelName = function(name) return (joined == name and name == "BeastScoutData") and 7 or 0 end
+    -- /1 is free at first (General not joined yet): ours must not take it.
+    local generalIn = false
+    local function ChannelSlot(name)
+        if name == 1 then return generalIn and 1 or 0 end
+        return (joined == name and name == "BeastScoutData") and 7 or 0
+    end
+    GetChannelName = ChannelSlot
     C_ChatInfo = { SendAddonMessage = function(prefix, m, kind, target) sent[#sent + 1] = { m, kind, target } end }
     IsInGuild = function() return true end
+    BeastScoutDB.sharedAt = nil
+    ns.JoinShareChannel()
+    local pendingJoin = #timers
+    timers[1]()
+    table.remove(timers, 1)
+    check("waits while channel /1 is free", joined == nil and pendingJoin == 1 and #timers == 1)
+    ns.JoinShareChannel()
+    check("one wait at a time", #timers == 1)
+    generalIn = true
+    timers[1]()
+    table.remove(timers, 1)
+    check("joins once General has /1", joined == "BeastScoutData")
+    runTimers()
+    joined = nil
+    sent = {}
+    -- Ours landed on /1 anyway (General left in between): it gives it back.
+    local gaveBack
+    JoinTemporaryChannel = function(name) joined = name end
+    GetChannelName = function(name)
+        if name == 1 then return 1 end
+        return (joined == name and name == "BeastScoutData") and 1 or 0
+    end
+    LeaveChannelByName = function(name) gaveBack = name; joined = nil end
+    ns.JoinShareChannel()
+    timers[1]()
+    table.remove(timers, 1)
+    check("gives /1 back when it took it", gaveBack == "BeastScoutData" and joined == nil)
+    LeaveChannelByName = nil
+    GetChannelName = ChannelSlot
+    runTimers()
+    check("and joins again on a later try", joined == "BeastScoutData")
+    joined = nil
+    sent = {}
     BeastScoutDB.sharedAt = nil
     BeastScoutDB.npcs[1201] = { name = "Snow Leopard", family = "Cat", levelMin = 7, levelMax = 8,
         teaches = { { "Bite", 1 } }, teachesSource = "tame" }
