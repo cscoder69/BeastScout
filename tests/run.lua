@@ -2819,6 +2819,25 @@ do
     units.pet, petSpells = savePet, saveSpells
 end
 
+-- A rank below one Beast Training already offers isn't worth a tame -----------------------
+do
+    local savePet, saveSpells, saveTrainer, saveIgnore = units.pet, petSpells, BeastScoutDB.trainer, BeastScoutDB.ignore
+    BeastScoutDB.ignore = nil
+    units.pet = { name = "Buffy", family = "Cat", level = 28, guid = "Pet-0-1-2-3-4-BUF" }
+    petSpells = { { "Cower", "Rank 3" } }
+    -- Bite 2 to 4 learned, never Bite 1.
+    BeastScoutDB.trainer = { skills = { Bite = { [2] = { state = "used", level = 8 }, [3] = { state = "used", level = 16 },
+        [4] = { state = "used", level = 24 } } } }
+    check("covered: no tame for Bite 1 when Bite 4 can be trained", #ns.UpgradesFor({ { "Bite", 1 } }) == 0)
+    check("covered: a rank above the training list is still an upgrade", #ns.UpgradesFor({ { "Bite", 5 } }) == 1)
+    check("covered: a skill not in the training list is still an upgrade", #ns.UpgradesFor({ { "Claw", 1 } }) == 1)
+    local o = ns.UpgradeOptions({ { "Bite", 1 } })[1]
+    check("covered: Bite 1 itself still isn't called trainable", o and o.covered and not o.trainable)
+    units.pet.level = 5
+    check("covered: a pet too young for the better ranks can still use Bite 1", #ns.UpgradesFor({ { "Bite", 1 } }) == 1)
+    units.pet, petSpells, BeastScoutDB.trainer, BeastScoutDB.ignore = savePet, saveSpells, saveTrainer, saveIgnore
+end
+
 -- The attack speed of the beast behind a pet you already have.
 do
     local saveNpcs, saveLinks, savePets = BeastScoutDB.npcs, BeastScoutDB.tamedPets, BeastScoutDB.pets

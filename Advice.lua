@@ -86,6 +86,20 @@ local function RankNeeds(ability, rank, has)
         full and refund and math.max(0, full - refund) or (seen and seen.cost)
 end
 
+-- Beast Training already offers this rank, or a better one a pet of this level
+-- can use, so taming a beast for it adds nothing. You can know Bite 2 to 4
+-- without Bite 1; a pet that could learn Bite 4 doesn't need a tame for Bite 1.
+local function Covered(ability, rank, level)
+    for r in pairs(TrainerRanks(ability) or {}) do
+        if r == rank then return true end
+        if r > rank then
+            local needs = RankNeeds(ability, r)
+            if not needs or needs <= (level or 0) then return true end
+        end
+    end
+    return false
+end
+
 -- What your current pet knows, read from its spellbook: { [ability] = rank }.
 function ns.PetKnown()
     if not UnitExists("pet") then return nil end
@@ -101,7 +115,9 @@ local function ReadPet(pet)
 end
 
 -- What a beast teaches that your pet would gain:
--- { { ability, rank, has, cost, needs, learnable } }. pet is { known, name,
+-- { { ability, rank, has, cost, needs, learnable, trainable, covered } }.
+-- trainable: Beast Training lists this very rank; covered: it lists this rank
+-- or a better one the pet can use, so a tame isn't worth it. pet is { known, name,
 -- family, level } when the caller already read the spellbook.
 function ns.UpgradeOptions(teaches, pet)
     local ok
@@ -115,7 +131,8 @@ function ns.UpgradeOptions(teaches, pet)
             local needs, cost = RankNeeds(ability, rank, has)
             out[#out + 1] = { ability = ability, rank = rank, has = has, cost = cost, needs = needs,
                 learnable = not needs or not pet.level or pet.level >= needs,
-                trainable = (TrainerRanks(ability) or {})[rank] ~= nil } -- listed in Beast Training
+                trainable = (TrainerRanks(ability) or {})[rank] ~= nil, -- listed in Beast Training
+                covered = Covered(ability, rank, pet.level) }
         end
     end
     return out, pet
@@ -137,13 +154,13 @@ function ns.DescribeUpgrade(o)
 end
 
 -- For the tooltip: every upgrade, including ranks your pet is too young for,
--- but not ranks you can already teach at Beast Training: taming this beast
--- wouldn't add those.
+-- but not ranks Beast Training already covers: taming this beast wouldn't add
+-- anything.
 function ns.UpgradesFor(teaches, pet)
     local options, p = ns.UpgradeOptions(teaches, pet)
     local out = {}
     for _, o in ipairs(options) do
-        if not o.trainable then out[#out + 1] = ns.DescribeUpgrade(o) end
+        if not o.covered then out[#out + 1] = ns.DescribeUpgrade(o) end
     end
     return out, p and p.name
 end
@@ -1129,8 +1146,8 @@ local function SearchUpgrades(limit)
         local low = LevelRange(npcId)
         if low > 0 and low <= level then
             for _, o in ipairs(ns.UpgradeOptions(ns.Lookup(npcId, ns.TeachesOf), pet)) do
-                -- Ranks you can already teach don't need a beast.
-                if not o.trainable then
+                -- Ranks Beast Training already covers don't need a beast.
+                if not o.covered then
                     offers[o.ability] = offers[o.ability] or {}
                     table.insert(offers[o.ability], { npcId = npcId, o = o })
                 end
@@ -1297,7 +1314,7 @@ local function SearchZone(limit)
             for i, pet in ipairs(pets) do
                 best[i] = best[i] or {}
                 for _, o in ipairs(ns.UpgradeOptions(teaches, pet)) do
-                    if not o.trainable then
+                    if not o.covered then
                         byPet[i] = byPet[i] or {}
                         table.insert(byPet[i], o)
                         if o.learnable then best[i][o.ability] = math.max(best[i][o.ability] or 0, o.rank) end
@@ -1811,12 +1828,7 @@ function ns.TameOptions(pet)
     local out = {}
     for ability, rank in pairs(TameableRanks(UnitLevel("player") or 0, pet.level or 0)) do
         local o = ns.UpgradeOptions({ { ability, rank } }, pet)[1]
-        local trainable = false
-        for r in pairs(TrainerRanks(ability) or {}) do
-            local needs = RankNeeds(ability, r)
-            if r >= rank and (not needs or needs <= (pet.level or 0)) then trainable = true end
-        end
-        if o and o.learnable and not trainable then
+        if o and o.learnable and not o.covered then
             o.beast = ClosestTeacher(ability)
             out[#out + 1] = o
         end
