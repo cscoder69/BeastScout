@@ -9,3 +9,4 @@
     [5274] = { name="Ironfur Patriarch", family="Bear", levelMin=48, levelMax=49, speed=2, speedSource="tame", teaches={ {"Claw", 7} }, teachesSource="tame", spots={ {"Feralas", 50.06, 33.97} }, zones={ "Feralas" } },
     [5286] = { name="Longtooth Runner", family="Wolf", levelMin=40, levelMax=41, speed=2, speedSource="tame", teaches={ {"Bite", 6}, {"Dash", 2}, {"Furious Howl", 3} }, teachesSource="tame", spots={ {"Feralas", 27.8, 47.15} }, zones={ "Feralas" } },
     [244530] = { name="Tainted Hyjal Bear", family="Bear", levelMin=56, levelMax=57, speed=2, speedSource="tame", teaches={ {"Swipe", 4} }, teachesSource="tame", spots={ {"Mount Hyjal", 70.88, 81.41} }, zones={ "Mount Hyjal" } },
+    [268231] = { name="Ta'shkal", family="Cat", levelMin=58, levelMax=58, speed=1, speedSource="tame", teaches={ {"Cower", 6}, {"Faster Attack", 7}, {"Prowl", 3} }, teachesSource="tame", spots={ {"Mount Hyjal", 26.57, 65.02} }, zones={ "Mount Hyjal" } },

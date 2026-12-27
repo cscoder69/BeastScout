@@ -185,7 +185,7 @@
     [5422] = { name="Scorpid Hunter", family="Scorpid", levelMin=41, levelMax=41, spots={ {"Tanaris", 59.41, 27.88} }, zones={ "Tanaris" } },
     [5431] = { name="Surf Glider", family="Turtle", levelMin=49, levelMax=50, spots={ {"Tanaris", 73.57, 52.65}, {"Tanaris", 72.28, 55.22}, {"Tanaris", 71.17, 57.87}, {"Tanaris", 67.33, 61.86} }, zones={ "Tanaris" } },
     [5858] = { name="Searing Lava Spider", family="Spider", levelMin=47, levelMax=49, spots={ {"Searing Gorge", 29.01, 39.73}, {"Searing Gorge", 26.91, 35.03}, {"Searing Gorge", 29.72, 65.31} }, zones={ "Searing Gorge" } },
-    [14123] = { name="Steeljaw Snapper", family="Turtle", levelMin=43, levelMax=43, spots={ {"Tanaris", 67.4, 23.82}, {"Tanaris", 68, 27.56} }, zones={ "Tanaris" } },
+    [14123] = { name="Steeljaw Snapper", family="Turtle", levelMin=42, levelMax=43, spots={ {"Tanaris", 67.4, 23.82}, {"Tanaris", 68, 27.56}, {"Tanaris", 72.43, 42.74} }, zones={ "Tanaris" } },
     [250927] = { name="Shadowgale Ursera", family="Bear", levelMin=10, levelMax=11, speed=2, speedSource="tame", teaches={ {"Claw", 2} }, teachesSource="tame", spots={ {"Zephras Isle", 61.69, 36.87}, {"Zephras Isle", 59.32, 33.64}, {"Zephras Isle", 56.95, 32.4} }, zones={ "Zephras Isle" } },
     [250928] = { name="Highlands Ursera", family="Bear", levelMin=7, levelMax=7, speed=2.5, speedSource="tame", teaches={ {"Claw", 1}, {"Slower Attack", 2} }, teachesSource="tame", spots={ {"Zephras Isle", 58.89, 57.6} }, zones={ "Zephras Isle" } },
     [251707] = { name="Ornery Galestrider", family="Tallstrider", levelMin=8, levelMax=9, speed=1.3, speedSource="tame", teaches={ {"Faster Attack", 5} }, teachesSource="tame", spots={ {"Zephras Isle", 61.51, 71.9}, {"Zephras Isle", 58.12, 70.37} }, zones={ "Zephras Isle" } },
