@@ -2079,6 +2079,21 @@ do
     GetChannelName = ChannelSlot
     runTimers()
     check("and joins again on a later try", joined == "BeastScoutData")
+    -- /1 never taken: help says it waits, then gives up, then tries again on a zone change.
+    joined = nil
+    generalIn = false
+    ns.JoinShareChannel()
+    check("help says it waits for General", ns.ShareStatus():find("waiting for General", 1, true), ns.ShareStatus())
+    runTimers()
+    check("gives up after a while", joined == nil and #timers == 0)
+    check("help says it gave up and when it retries",
+        ns.ShareStatus():find("tries again when you change zones", 1, true), ns.ShareStatus())
+    generalIn = true
+    ns.RetryShareChannel()
+    runTimers()
+    check("tries again on a zone change", joined == "BeastScoutData")
+    ns.RetryShareChannel()
+    check("zone retry does nothing once joined", #timers == 0)
     joined = nil
     sent = {}
     BeastScoutDB.sharedAt = nil

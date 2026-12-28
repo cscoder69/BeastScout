@@ -839,9 +839,10 @@ end
 
 -- A new channel takes the lowest free number. While /1 is free (General not
 -- joined yet: a slow login, an instance, a zone without it) ours would take
--- it and push General down, so wait for it; after a while, share without it.
+-- it and push General down, so wait for it; after a while, share without it
+-- and try again on the next zone change (a login inside a long dungeon).
 local SLOT_WAIT, SLOT_TRIES = 15, 20
-local slotTries, slotWaiting = 0, false
+local slotTries, slotWaiting, slotGaveUp = 0, false, false
 
 local function RetryJoin()
     if slotWaiting then return end
@@ -869,12 +870,13 @@ function ns.JoinShareChannel()
                 return
             end
             ns.Debug("channel /1 stayed free; sharing with guild and group only")
+            slotTries, slotGaveUp = 0, true
             ns.ShareAll()
             return
         end
         pcall(join, CHANNEL_NAME)
     end
-    slotTries = 0
+    slotTries, slotGaveUp = 0, false
     -- The server needs a moment before the channel can be used.
     C_Timer.After(3, function()
         if ChannelID() == 1 and LeaveChannelByName then
@@ -892,6 +894,15 @@ function ns.JoinShareChannel()
         Send(HELLO, "CHANNEL")
         ns.ShareAll()
     end)
+end
+
+-- Zone changed: if it gave up waiting for General, try again (General may
+-- have /1 now that you're out of the instance).
+function ns.RetryShareChannel()
+    if slotGaveUp and not ChannelID() then
+        slotGaveUp = false
+        ns.JoinShareChannel()
+    end
 end
 
 -- Once: tames you recorded and reports you heard before 0.13.15 carry the
@@ -942,6 +953,8 @@ function ns.ShareStatus()
     if not ns.SharingOn() then return ns.T("Sharing: off (/beastscout sharing turns it on).") end
     local id = ChannelID()
     local where = id and ns.T("channel %s. %s", tostring(id), CHANNEL_NAME)
+        or (slotGaveUp and ns.T("not in the BeastScoutData channel: General didn't take channel /1 within 5 minutes (joining it would have taken General's number), so guild and group only; it tries again when you change zones"))
+        or ((slotWaiting or slotTries > 0) and ns.T("waiting for General to take channel /1 before joining BeastScoutData (so General keeps its number), so guild and group only for now; if you left General on purpose, join it again (/join General) or turn sharing off"))
         or ns.T("not in the BeastScoutData channel yet (it's joined 20s after login), so guild and group only")
     local n = 0
     for _ in pairs(BeastScoutDB.guild or {}) do n = n + 1 end
